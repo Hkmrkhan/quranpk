@@ -4,6 +4,7 @@ import SectionHeading from "@/components/SectionHeading";
 import ScrollReveal from "@/components/ScrollReveal";
 import Link from "next/link";
 import { FiDownload, FiCheckCircle, FiHelpCircle } from "react-icons/fi";
+import { SITE_CONFIG } from "@/data/site";
 
 interface ResourceItem {
   title: string;
@@ -17,14 +18,14 @@ interface ResourceItem {
 
 const downloadableResources: ResourceItem[] = [
   {
-    title: "Norani Qaida Foundation Chart",
-    category: "Norani Qaida",
+    title: "Noorani Qaida Foundation Chart",
+    category: "Noorani Qaida",
     fileSize: "2.1 MB",
     format: "PDF Document",
     downloadUrl: "/resources/norani-qaida-foundation.pdf",
     fileName: "Norani_Qaida_Foundation_Chart.pdf",
     description:
-      "Complete Norani Qaida beginner charts with joint letter recognitions and short vowels (Fatha, Kasra, Damma).",
+      "Beginner Noorani Qaida charts with joint letter recognition and short vowels (Fatha, Kasra, Damma).",
   },
   {
     title: "Essential Tajweed Rules Quick Reference Chart",
@@ -34,10 +35,10 @@ const downloadableResources: ResourceItem[] = [
     downloadUrl: "/resources/essential-tajweed-rules.pdf",
     fileName: "Essential_Tajweed_Rules_Guide.pdf",
     description:
-      "A color-coded visual summary of Noon Sakinah, Meem Sakinah, Mudood (elongations), and Makharij (points of articulation).",
+      "A visual summary of Noon Sakinah, Meem Sakinah, Mudood (elongations), and Makharij (points of articulation).",
   },
   {
-    title: "Daily Quranic Memorization (Hifz) Logbook",
+    title: "Daily Quranic Memorisation (Hifz) Logbook",
     category: "Study Tool",
     fileSize: "3.1 MB",
     format: "Printable PDF",
@@ -51,19 +52,19 @@ const downloadableResources: ResourceItem[] = [
 const faqs = [
   {
     q: "How do the 1-on-1 online classes work?",
-    a: "Classes are held via our secure web portal or Zoom/Skype. You connect live with your personal tutor who shares screens, highlights text in digital Mushaf, and corrects your recitation in real time.",
+    a: "Classes are held live online via Zoom or Google Meet. You connect 1-on-1 with Hafiz Huzaifa Khan, who shares Noorani Qaida or Quran pages on screen and corrects pronunciation in real time.",
   },
   {
     q: "Can I choose my preferred class schedule?",
-    a: "Yes! We operate 24 hours a day, 7 days a week. You can select exact days and time slots that fit your local timezone.",
+    a: "Yes. Scheduling is flexible by appointment across different time zones, coordinated directly with Hafiz Huzaifa via WhatsApp or email.",
   },
   {
-    q: "Are female Quran teachers available for sisters and children?",
-    a: "Absoluty. We have a dedicated team of highly qualified female Ustadhas from Al-Azhar University available for sisters and kids.",
+    q: "Which languages are classes available in?",
+    a: "Lessons are taught in English and Urdu, making explanations easy to follow for both children and adult learners.",
   },
   {
-    q: "What if I miss a class due to an emergency?",
-    a: "You can easily reschedule any class up to 4 hours prior to the session start time through our student portal without any extra charge.",
+    q: "What if I need to reschedule a class?",
+    a: "Please send a quick message on WhatsApp or email in advance so we can arrange an alternative time slot.",
   },
 ];
 
@@ -75,15 +76,15 @@ export default function ResourcesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-4">
           <ScrollReveal direction="down">
             <span className="inline-block px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-500/30">
-              Knowledge Repository
+              Study Materials
             </span>
           </ScrollReveal>
           <ScrollReveal direction="up">
             <h1 className="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight">
               Free Learning Resources
             </h1>
-            <p className="text-sage-200/80 text-base max-w-2xl mx-auto font-sans mt-2">
-              Download complimentary Tajweed charts, Arabic alphabet guides, and daily Quranic trackers to support your studies.
+            <p className="text-sage-200/90 text-base max-w-2xl mx-auto font-sans mt-2">
+              Download three printable PDF charts and trackers to support home practice between your 1-on-1 online Quran lessons.
             </p>
           </ScrollReveal>
         </div>
@@ -94,7 +95,7 @@ export default function ResourcesPage() {
         <SectionHeading
           badge="Free PDF Downloads"
           title="Printable Study Worksheets & Charts"
-          subtitle="Curated by our academic department to aid home practice between your live 1-on-1 tutoring sessions."
+          subtitle="Simple reference materials for Noorani Qaida, essential Tajweed rules, and daily Hifz revision."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -143,7 +144,7 @@ export default function ResourcesPage() {
           <SectionHeading
             badge="Frequently Asked Questions"
             title="Common Student Inquiries"
-            subtitle="Everything you need to know about our virtual classroom, tutors, and learning methodology."
+            subtitle="Helpful answers about lessons, languages, and scheduling."
           />
 
           <div className="space-y-6">
@@ -167,16 +168,16 @@ export default function ResourcesPage() {
       {/* CTA Box */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div className="bg-sage-900 text-cream-50 p-10 rounded-3xl space-y-4 shadow-xl border border-sage-800">
-          <h3 className="font-serif font-bold text-2xl">Ready to Start Learning?</h3>
-          <p className="text-sage-200/80 text-sm max-w-lg mx-auto">
-            Try a 30-minute private trial class with no commitment required. Experience how serene learning can be.
+          <h2 className="font-serif font-bold text-2xl">Ready to Start Learning?</h2>
+          <p className="text-sage-200/90 text-sm max-w-lg mx-auto">
+            Try a free 20–30 minute 1-on-1 introductory lesson with {SITE_CONFIG.teacherName} — no advance payment required.
           </p>
           <div className="pt-2">
             <Link
-              href="/#contact-section"
+              href="/contact"
               className="inline-block px-8 py-3.5 rounded-full bg-gold-400 text-sage-900 font-bold text-sm hover:bg-gold-300 transition-colors shadow-md"
             >
-              Book Free Trial Session
+              Book Free Trial Class
             </Link>
           </div>
         </div>

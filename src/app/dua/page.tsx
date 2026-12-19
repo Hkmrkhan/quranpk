@@ -103,14 +103,14 @@ export default function DuasPage() {
               Want To Learn Quranic Arabic & Duas With Understanding?
             </h3>
             <p className="text-sage-200 text-sm max-w-lg mx-auto">
-              Join our 1-on-1 online classes with Al-Azhar certified tutors starting at $10/mo.
+              Book a free 20–30 minute trial class with Hafiz Huzaifa Khan in English or Urdu. Monthly plans start at $25/mo.
             </p>
             <Link
-              href="/#contact-section"
+              href="/contact"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-sm hover:bg-gold-300 transition-colors shadow-md"
             >
               <FiBookmark />
-              <span>Reserve Seat Now</span>
+              <span>Book Free Trial Class</span>
             </Link>
           </div>
         </ScrollReveal>

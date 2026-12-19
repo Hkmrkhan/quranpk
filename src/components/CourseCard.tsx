@@ -2,6 +2,8 @@ import { FiClock, FiBookOpen } from "react-icons/fi";
 
 export interface CourseProps {
   id: string;
+  planKey?: "starter" | "standard" | "hifz";
+  optionValue?: string;
   title: string;
   arabicTitle?: string;
   category: string;
@@ -14,10 +16,18 @@ export interface CourseProps {
   icon?: string;
 }
 
-export default function CourseCard({ course }: { course: CourseProps }) {
+interface CourseCardProps {
+  course: CourseProps;
+  onSelect?: (optionValue: string) => void;
+}
+
+export default function CourseCard({ course, onSelect }: CourseCardProps) {
+  const selectValue = course.optionValue || course.title;
+  const href = `/contact?plan=${encodeURIComponent(course.planKey || course.id)}`;
+
   return (
     <div
-      className={`group relative bg-cream-50 rounded-2xl p-6 sm:p-8 border transition-all duration-300 flex flex-col justify-between hover:-translate-y-1.5 ${
+      className={`group relative bg-cream-50 rounded-2xl p-6 sm:p-8 border transition-all duration-300 flex flex-col justify-between h-full hover:-translate-y-1.5 ${
         course.featured
           ? "border-gold-500 shadow-md ring-1 ring-gold-400/40 hover:shadow-2xl"
           : "border-sage-300 hover:border-sage-500 shadow-xs hover:shadow-xl"
@@ -25,7 +35,7 @@ export default function CourseCard({ course }: { course: CourseProps }) {
     >
       {course.featured && (
         <span className="absolute -top-3.5 right-6 px-3.5 py-0.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-xs uppercase tracking-wider shadow-sm">
-          Popular Program
+          Recommended
         </span>
       )}
 
@@ -52,13 +62,13 @@ export default function CourseCard({ course }: { course: CourseProps }) {
           )}
         </div>
 
-        {/* Description - Crisp High Contrast */}
+        {/* Description */}
         <p className="text-sage-900 font-medium text-sm sm:text-base leading-relaxed mb-6">
           {course.description}
         </p>
 
         {/* Meta Info */}
-        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-sage-200 text-xs sm:text-sm font-semibold text-sage-900 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-sage-200 text-xs sm:text-sm font-semibold text-sage-900 mb-6">
           <div className="flex items-center gap-2">
             <FiClock className="text-gold-600 w-4 h-4 flex-shrink-0" />
             <span>{course.duration}</span>
@@ -71,20 +81,32 @@ export default function CourseCard({ course }: { course: CourseProps }) {
       </div>
 
       {/* Footer / Price & Button */}
-      <div className="flex items-center justify-between pt-4 border-t border-sage-200">
+      <div className="flex items-center justify-between gap-3 pt-4 border-t border-sage-200">
         <div>
-          <span className="text-xs font-bold text-sage-800 uppercase tracking-wider block">Tuition</span>
+          <span className="text-xs font-bold text-sage-800 uppercase tracking-wider block">
+            Tuition
+          </span>
           <span className="font-serif font-extrabold text-3xl text-sage-900">
             ${course.priceUSD}
             <span className="text-xs font-bold text-sage-800">/mo</span>
           </span>
         </div>
-        <a
-          href="/#contact-section"
-          className="px-5 py-2.5 rounded-full bg-sage-700 text-cream-50 text-xs sm:text-sm font-bold hover:bg-sage-800 transition-all duration-300 shadow-sm hover:shadow-md"
-        >
-          Enroll Now
-        </a>
+        {onSelect ? (
+          <button
+            type="button"
+            onClick={() => onSelect(selectValue)}
+            className="px-5 py-2.5 rounded-full bg-sage-700 text-cream-50 text-xs sm:text-sm font-bold hover:bg-sage-800 transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer"
+          >
+            Book Free Trial
+          </button>
+        ) : (
+          <a
+            href={href}
+            className="px-5 py-2.5 rounded-full bg-sage-700 text-cream-50 text-xs sm:text-sm font-bold hover:bg-sage-800 transition-all duration-300 shadow-sm hover:shadow-md"
+          >
+            Book Free Trial
+          </a>
+        )}
       </div>
     </div>
   );

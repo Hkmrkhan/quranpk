@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${article.title} | Huzaifa's Quran Academy`,
+    title: `${article.title} | Huzaifa's Online Quran Classes`,
     description: article.summary,
     alternates: {
       canonical: `https://quranpk.vercel.app/articles/${article.slug}`,
@@ -86,14 +86,14 @@ export default async function ArticleDetailPage({ params }: PageProps) {
               Put Your Knowledge Into Practice With 1-on-1 Tutoring
             </h3>
             <p className="text-sage-200 text-sm max-w-lg mx-auto font-medium">
-              Enroll today in our Norani Qaida, Tajweed, or Hifz programs starting at $10/mo.
+              Book a free 20–30 minute introductory lesson with Hafiz Huzaifa Khan in English or Urdu. Monthly plans start at $25/mo.
             </p>
             <Link
-              href="/#contact-section"
+              href="/contact"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-sm hover:bg-gold-300 transition-colors shadow-md"
             >
               <FiBookmark />
-              <span>Reserve Seat Now</span>
+              <span>Book Free Trial Class</span>
             </Link>
           </div>
         </ScrollReveal>

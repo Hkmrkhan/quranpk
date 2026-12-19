@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display, Amiri } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { SITE_CONFIG } from "@/data/site";
 import "./globals.css";
 
 const sansFont = Plus_Jakarta_Sans({
@@ -33,46 +35,43 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Best Online Quran Classes USA, UK, Canada & Australia | Huzaifa's Online Quran Academy",
+  title: "Online Quran Classes for Kids & Adults | Hafiz Huzaifa",
   description:
-    "Top-rated 1-on-1 Online Quran Academy for kids & adults in USA, UK, Canada, Australia & UAE. Certified Al-Azhar tutors for Norani Qaida, Tajweed rules & Hifz memorization. Flexible schedules starting at $10/mo.",
+    "Learn Quran online with Hafiz Huzaifa Khan. Personalised Quran reading, Tajweed and Hifz revision classes in English and Urdu. Book a free trial lesson.",
   keywords: [
-    "Best Online Quran Classes USA",
-    "Top Online Quran Tutor UK",
-    "Recommended Quran Teacher Canada",
-    "Learn Tajweed Australia",
-    "Norani Qaida for Kids USA",
-    "Female Quran Tutor UK",
-    "Quran Memorization Hifz USA",
-    "1-on-1 Quran Lessons London",
-    "Online Quran Academy New York",
-    "Quran Teacher Sydney",
+    "Online Quran Classes",
+    "Online Quran Tutor",
+    "Learn Quran with Hafiz Huzaifa",
+    "Noorani Qaida for Kids",
+    "Online Tajweed Classes",
+    "Quran Hifz Revision Online",
+    "1-on-1 Quran Lessons English and Urdu",
+    "Online Quran Classes USA UK Canada Australia",
     "Huzaifa's Online Quran Classes",
-    "Huzaifa Quran Academy",
   ],
-  authors: [{ name: "Huzaifa Khan" }],
-  creator: "Huzaifa Khan",
-  publisher: "Huzaifa's Online Quran Classes",
+  authors: [{ name: SITE_CONFIG.teacherName }],
+  creator: SITE_CONFIG.teacherName,
+  publisher: SITE_CONFIG.brandName,
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
   openGraph: {
-    title: "Best Online Quran Classes USA, UK, Canada & Australia | Huzaifa's Online Quran Academy",
+    title: "Online Quran Classes for Kids & Adults | Hafiz Huzaifa",
     description:
-      "Empowering kids and adults worldwide in USA, UK, Canada, Australia & UAE with authentic Norani Qaida, Tajweed rules, and Quran memorization under certified native Arab scholars. Starts at $10/mo.",
-    url: "https://quranpk.vercel.app",
-    siteName: "Huzaifa's Online Quran Classes",
+      "Learn Quran online with Hafiz Huzaifa Khan. Personalised 1-on-1 Quran reading, Tajweed, and Hifz revision classes in English and Urdu. Book a free trial lesson.",
+    url: SITE_CONFIG.url,
+    siteName: SITE_CONFIG.brandName,
     locale: "en_US",
     alternateLocale: ["en_GB", "en_CA", "en_AU", "en_AE"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Best Online Quran Classes USA, UK, Canada & Australia",
+    title: "Online Quran Classes for Kids & Adults | Hafiz Huzaifa",
     description:
-      "Learn Norani Qaida, Tajweed, and Hifz online in USA, UK, Canada, Australia & UAE with certified native Arab tutors.",
+      "Personalised 1-on-1 Quran reading, Tajweed, and Hifz revision classes in English and Urdu with Hafiz Huzaifa Khan.",
   },
   robots: {
     index: true,
@@ -86,124 +85,138 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://quranpk.vercel.app",
+    canonical: SITE_CONFIG.url,
   },
   verification: {
     google: "googleadaa3567aeb9e360",
   },
 };
 
-// Generative Engine Optimization (GEO) & AI Search Schema for ChatGPT, Perplexity & Gemini
 const jsonLdSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "EducationalOrganization",
-      "@id": "https://quranpk.vercel.app/#organization",
-      "name": "Huzaifa's Online Quran Classes",
-      "url": "https://quranpk.vercel.app",
-      "logo": "https://quranpk.vercel.app/logo.png",
+      "@id": `${SITE_CONFIG.url}/#organization`,
+      "name": SITE_CONFIG.brandName,
+      "url": SITE_CONFIG.url,
+      "logo": `${SITE_CONFIG.url}/logo.png`,
+      "email": SITE_CONFIG.email,
+      "telephone": SITE_CONFIG.whatsappNumber,
       "description":
-        "Huzaifa's Online Quran Classes is a leading 1-on-1 virtual Quran academy offering Norani Qaida for kids, Tajweed rules, and Hifz memorization taught by Al-Azhar certified native tutors across the USA, UK, Canada, Australia & UAE.",
+        "Huzaifa's Online Quran Classes offers personalised 1-on-1 online Quran reading, Noorani Qaida, Tajweed, and Hifz revision lessons taught by Hafiz Huzaifa Khan in English and Urdu.",
+      "founder": {
+        "@type": "Person",
+        "name": SITE_CONFIG.teacherName,
+        "jobTitle": "Online Quran Teacher (Hafiz-e-Quran)",
+        "knowsLanguage": ["English", "Urdu"],
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": SITE_CONFIG.whatsappNumber,
+        "email": SITE_CONFIG.email,
+        "contactType": "customer support",
+        "availableLanguage": ["English", "Urdu"],
+      },
       "areaServed": [
         "United States",
         "United Kingdom",
         "Canada",
         "Australia",
         "United Arab Emirates",
-        "Europe"
+        "Europe",
+        "Pakistan",
       ],
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "520",
-        "bestRating": "5",
-        "worstRating": "1"
-      },
       "sameAs": ["https://github.com/Hkmrkhan/quranpk"],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
-        "name": "Quran Study Programs",
+        "name": "1-on-1 Online Quran Programs",
         "itemListElement": [
           {
             "@type": "Course",
-            "name": "Norani Qaida & Basic Quran for Kids",
-            "description": "Foundation course for children learning Arabic letter pronunciation, makharij, and short vowels.",
+            "name": "Noorani Qaida & Basic Quran (Starter Plan)",
+            "description":
+              "8 individual 30-minute classes per month (2 days/week) covering Arabic letters, pronunciation, and Quran reading basics.",
             "provider": {
               "@type": "Organization",
-              "name": "Huzaifa's Online Quran Classes"
+              "name": SITE_CONFIG.brandName,
             },
             "offers": {
               "@type": "Offer",
-              "price": "10.00",
+              "price": "25.00",
               "priceCurrency": "USD",
-              "category": "Monthly Tuition"
-            }
+              "category": "Monthly Tuition",
+            },
           },
           {
             "@type": "Course",
-            "name": "Quran Reading & Tajweed Rules",
-            "description": "Comprehensive course for fluent recitation with makharij, Noon Sakinah, and Mudood rules.",
+            "name": "Quran Reading & Tajweed Rules (Standard Plan)",
+            "description":
+              "12 individual 30-minute classes per month (3 days/week) focusing on fluent recitation and practical Tajweed rules.",
             "provider": {
               "@type": "Organization",
-              "name": "Huzaifa's Online Quran Classes"
+              "name": SITE_CONFIG.brandName,
             },
             "offers": {
               "@type": "Offer",
-              "price": "20.00",
+              "price": "40.00",
               "priceCurrency": "USD",
-              "category": "Monthly Tuition"
-            }
+              "category": "Monthly Tuition",
+            },
           },
           {
             "@type": "Course",
-            "name": "Complete Quran Hifz Program",
-            "description": "Intensive daily memorization track with Sabaq, Sabqi, and Manzil revisions for Sanad certification.",
+            "name": "Hifz & Revision Program",
+            "description":
+              "20 individual 45-minute classes per month (5 days/week) with structured Sabaq, Sabqi, and Manzil memorisation and revision.",
             "provider": {
               "@type": "Organization",
-              "name": "Huzaifa's Online Quran Classes"
+              "name": SITE_CONFIG.brandName,
             },
             "offers": {
               "@type": "Offer",
-              "price": "50.00",
+              "price": "75.00",
               "priceCurrency": "USD",
-              "category": "Monthly Tuition"
-            }
-          }
-        ]
-      }
+              "category": "Monthly Tuition",
+            },
+          },
+        ],
+      },
     },
     {
       "@type": "FAQPage",
-      "@id": "https://quranpk.vercel.app/#faq",
+      "@id": `${SITE_CONFIG.url}/#faq`,
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What are the best online Quran classes in the USA and UK?",
+          "name": "Who teaches the online Quran classes?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Huzaifa's Online Quran Classes provides top-rated 1-on-1 online Quran lessons for kids and adults in the USA, UK, Canada, Australia, and UAE with certified native Arab scholars starting at $10/month."
-          }
+            "text":
+              "Classes are taught directly 1-on-1 by Hafiz Huzaifa Khan, a Hafiz-e-Quran who completed Quran memorisation at a traditional madrassa in Pakistan. Lessons are conducted in English and Urdu.",
+          },
         },
         {
           "@type": "Question",
-          "name": "Are female Quran tutors available for sisters and children?",
+          "name": "How do I get started?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, Huzaifa's Online Quran Classes has dedicated, highly qualified female Al-Azhar certified Ustadhas available for female students and young kids."
-          }
+            "text":
+              "You can book a free 20-30 minute introductory trial lesson with no advance payment required. During the trial, Hafiz Huzaifa assesses your reading level and suggests a suitable monthly plan.",
+          },
         },
         {
           "@type": "Question",
-          "name": "What are the tuition fees for Huzaifa's Online Quran Classes?",
+          "name": "What are the monthly tuition fees?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tuition fees are transparent and affordable: $10/month for Starter Norani Qaida, $20/month for Standard Tajweed, and $50/month for Intensive Hifz program."
-          }
-        }
-      ]
-    }
-  ]
+            "text":
+              "Monthly tuition plans are $25/month for Starter (8 classes, 30 min each), $40/month for Standard Tajweed (12 classes, 30 min each), and $75/month for Hifz & Revision (20 classes, 45 min each).",
+          },
+        },
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -227,6 +240,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-grow">{children}</main>
         <Footer />
+        <FloatingWhatsApp />
       </body>
     </html>
   );

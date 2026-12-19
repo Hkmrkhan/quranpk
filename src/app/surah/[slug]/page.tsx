@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const title = `${surah.nameEnglish} (${surah.meaning}) - Read & Listen Online | Huzaifa's Quran Classes`;
-  const description = `${surah.shortDescription} Read ${surah.nameEnglish} online with audio recitation, Tajweed notes, background history, and virtues. Learn Tajweed 1-on-1 with certified native scholars.`;
+  const description = `${surah.shortDescription} Read ${surah.nameEnglish} online with audio recitation, background history, and reflections. Learn Tajweed 1-on-1 with Hafiz Huzaifa Khan.`;
 
   return {
     title,
@@ -278,15 +278,15 @@ export default async function SurahDetailPage({ params }: PageProps) {
               Learn To Recite {surah.nameEnglish} With Perfect Tajweed
             </h3>
             <p className="text-sage-200 text-sm sm:text-base max-w-xl mx-auto font-medium">
-              Join certified native Arab tutors from Al-Azhar University. 1-on-1 personalized lessons starting at $10/mo with Meezan Bank billing.
+              Personalised 1-on-1 lessons with Hafiz Huzaifa Khan in English and Urdu. Start with a free 20–30 minute trial class — monthly plans start at $25/mo.
             </p>
             <div className="pt-2">
               <Link
-                href="/#contact-section"
+                href="/contact"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-sm sm:text-base hover:bg-gold-300 transition-colors shadow-md"
               >
                 <FiBookmark className="w-4 h-4" />
-                <span>Reserve Seat Now</span>
+                <span>Book Free Trial Class</span>
               </Link>
             </div>
           </div>
@@ -310,7 +310,7 @@ export default async function SurahDetailPage({ params }: PageProps) {
             href="/surah"
             className="text-sage-800 hover:text-sage-900 underline text-xs sm:text-sm font-bold"
           >
-            All 114 Surahs
+            All 6 Featured Surahs
           </Link>
 
           {surah.nextSlug ? (

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FiMapPin, FiClock, FiCheckCircle } from "react-icons/fi";
-import { FaQuran } from "react-icons/fa";
+import { FiMail, FiPhone, FiClock, FiCheckCircle } from "react-icons/fi";
+import { FaQuran, FaWhatsapp } from "react-icons/fa";
+import { PROGRAMS, SITE_CONFIG } from "@/data/site";
 
 export default function Footer() {
   return (
@@ -24,19 +25,19 @@ export default function Footer() {
               </div>
               <div>
                 <span className="font-serif font-extrabold text-xl tracking-tight text-cream-50">
-                  HUZAIFA'S
+                  {SITE_CONFIG.shortBrand}
                 </span>
                 <p className="text-[10px] tracking-widest uppercase text-gold-400 font-extrabold">
-                  ONLINE QURAN CLASSES
+                  {SITE_CONFIG.brandTagline}
                 </p>
               </div>
             </Link>
             <p className="text-cream-100 text-sm leading-relaxed max-w-sm font-medium">
-              Empowering students worldwide with authentic Norani Qaida, Quranic education, precise Tajweed rules, and spiritual enrichment under certified native scholars.
+              Personalised 1-on-1 online Quran reading, Noorani Qaida, Tajweed, and Hifz revision lessons taught by {SITE_CONFIG.teacherName} in English and Urdu.
             </p>
             <div className="pt-2 flex items-center gap-2 text-gold-400 text-sm font-serif italic font-bold">
-              <FaQuran className="text-gold-400" />
-              <span>&ldquo;Read! In the Name of your Lord Who created&rdquo; (96:1)</span>
+              <FaQuran className="text-gold-400 flex-shrink-0" />
+              <span>&ldquo;Read! In the Name of your Lord Who created&rdquo; (Quran 96:1)</span>
             </div>
           </div>
 
@@ -47,29 +48,34 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm font-medium text-cream-100">
               <li>
-                <a href="/#courses-section" className="hover:text-gold-400 transition-colors">
-                  Academy Programs
-                </a>
+                <Link href="/courses" className="hover:text-gold-400 transition-colors">
+                  Programs
+                </Link>
               </li>
               <li>
-                <a href="/#recitations-section" className="hover:text-gold-400 transition-colors">
-                  Audio Recitations
-                </a>
+                <Link href="/pricing" className="hover:text-gold-400 transition-colors">
+                  Pricing ($25 – $75)
+                </Link>
               </li>
               <li>
-                <a href="/#resources-section" className="hover:text-gold-400 transition-colors">
-                  Free Study Resources
-                </a>
+                <Link href="/surah" className="hover:text-gold-400 transition-colors">
+                  Featured Surahs
+                </Link>
               </li>
               <li>
-                <a href="/#pricing-section" className="hover:text-gold-400 transition-colors">
-                  Tuition Plans ($10 - $50)
-                </a>
+                <Link href="/resources" className="hover:text-gold-400 transition-colors">
+                  Free PDF Resources
+                </Link>
               </li>
               <li>
-                <a href="/#contact-section" className="hover:text-gold-400 transition-colors">
-                  Schedule Free Trial
-                </a>
+                <Link href="/articles" className="hover:text-gold-400 transition-colors">
+                  Articles & Guides
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-gold-400 transition-colors">
+                  Book Free Trial
+                </Link>
               </li>
             </ul>
           </div>
@@ -77,35 +83,67 @@ export default function Footer() {
           {/* Programs */}
           <div>
             <h4 className="font-serif text-cream-50 font-bold text-lg mb-4 border-b border-gold-500/30 pb-2 inline-block">
-              Academy Programs
+              Programs
             </h4>
             <ul className="space-y-2.5 text-sm font-medium text-cream-100">
-              <li>Norani Qaida & Basic Quran ($10/mo)</li>
-              <li>Quran Reading & Tajweed Rules ($20/mo)</li>
-              <li>Complete Quran Hifz Program ($50/mo)</li>
-              <li>1-on-1 Certified Tutors</li>
-              <li>Female Tutors Available</li>
-              <li>Official Ijazah Track</li>
+              {PROGRAMS.map((program) => (
+                <li key={program.id}>
+                  <Link
+                    href={`/contact?plan=${program.planKey}`}
+                    className="hover:text-gold-400 transition-colors"
+                  >
+                    {program.title} (${program.priceUSD}/mo)
+                  </Link>
+                </li>
+              ))}
+              <li>English & Urdu Instruction</li>
+              <li>1-on-1 Private Lessons</li>
+              <li>Free 20–30 Min Trial Class</li>
             </ul>
           </div>
 
-          {/* Contact Details */}
+          {/* Direct Contact Details */}
           <div>
             <h4 className="font-serif text-cream-50 font-bold text-lg mb-4 border-b border-gold-500/30 pb-2 inline-block">
-              Academy Info
+              Direct Contact
             </h4>
             <ul className="space-y-3 text-sm font-medium text-cream-100">
-              <li className="flex items-start gap-3">
-                <FiMapPin className="text-gold-400 w-4 h-4 flex-shrink-0 mt-1" />
-                <span>Global Online Campus • Worldwide</span>
+              <li>
+                <a
+                  href={SITE_CONFIG.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 hover:text-gold-400 transition-colors"
+                >
+                  <FaWhatsapp className="text-gold-400 w-4 h-4 flex-shrink-0" />
+                  <span>{SITE_CONFIG.whatsappDisplay}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SITE_CONFIG.telUrl}
+                  className="flex items-center gap-3 hover:text-gold-400 transition-colors"
+                >
+                  <FiPhone className="text-gold-400 w-4 h-4 flex-shrink-0" />
+                  <span>Call {SITE_CONFIG.whatsappDisplay}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SITE_CONFIG.emailUrl}
+                  className="flex items-center gap-3 hover:text-gold-400 transition-colors break-all"
+                >
+                  <FiMail className="text-gold-400 w-4 h-4 flex-shrink-0" />
+                  <span>{SITE_CONFIG.email}</span>
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <FiClock className="text-gold-400 w-4 h-4 flex-shrink-0" />
-                <span>24/7 Flexible Timings</span>
+                <span>Flexible scheduling by appointment</span>
               </li>
               <li className="flex items-center gap-3">
                 <FiCheckCircle className="text-gold-400 w-4 h-4 flex-shrink-0" />
-                <span>1-on-1 Private Virtual Classroom</span>
+                <span>Taught by {SITE_CONFIG.teacherShortName}</span>
               </li>
             </ul>
           </div>
@@ -113,17 +151,19 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-cream-100/80">
-          <p>© {new Date().getFullYear()} Huzaifa's Online Quran Classes. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.
+          </p>
           <div className="flex items-center gap-6">
-            <a href="/#contact-section" className="hover:text-gold-400 transition-colors">
+            <Link href="/privacy-policy" className="hover:text-gold-400 transition-colors">
               Privacy Policy
-            </a>
-            <a href="/#contact-section" className="hover:text-gold-400 transition-colors">
+            </Link>
+            <Link href="/terms-of-service" className="hover:text-gold-400 transition-colors">
               Terms of Service
-            </a>
-            <a href="/#contact-section" className="hover:text-gold-400 transition-colors">
-              Support
-            </a>
+            </Link>
+            <Link href="/contact" className="hover:text-gold-400 transition-colors">
+              Contact Support
+            </Link>
           </div>
         </div>
       </div>

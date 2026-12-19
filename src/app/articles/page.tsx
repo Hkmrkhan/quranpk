@@ -6,9 +6,9 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { FiClock, FiArrowRight, FiBookOpen } from "react-icons/fi";
 
 export const metadata: Metadata = {
-  title: "Islamic Articles & Tajweed Guides | Huzaifa's Quran Classes",
+  title: "Islamic Articles & Tajweed Guides | Huzaifa's Online Quran Classes",
   description:
-    "Read insightful Islamic articles, Tajweed learning guides, and Quranic reflections written by Al-Azhar certified scholars.",
+    "Read educational guides on Tajweed fundamentals, Surah reflections, and daily Quran reading habits written by Hafiz Huzaifa Khan.",
   alternates: {
     canonical: "https://quranpk.vercel.app/articles",
   },
@@ -25,7 +25,7 @@ export default function ArticlesHubPage() {
           Tajweed & Quranic Knowledge Hub
         </h1>
         <p className="text-sage-200 text-base max-w-2xl mx-auto font-medium">
-          Comprehensive guides and reflections curated by our academic department to aid your spiritual growth.
+          Practical learning guides and Quranic reflections written by Hafiz Huzaifa Khan to support your daily reading and Tajweed practice.
         </p>
       </section>
 

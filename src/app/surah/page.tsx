@@ -7,9 +7,9 @@ import { FaQuran } from "react-icons/fa";
 import { FiBookOpen, FiClock, FiArrowRight } from "react-icons/fi";
 
 export const metadata: Metadata = {
-  title: "All 114 Surahs of the Holy Quran | Read & Listen Online",
+  title: "6 Featured Surahs of the Holy Quran | Read & Listen Online",
   description:
-    "Explore all 114 Surahs of the Holy Quran with Arabic text, meanings, background history, spiritual benefits, and audio recitations. Learn Tajweed 1-on-1 with certified native scholars.",
+    "Explore 6 featured Surahs of the Holy Quran with meanings, background history, spiritual reflections, and audio recitations. Learn Tajweed 1-on-1 with Hafiz Huzaifa Khan.",
   alternates: {
     canonical: "https://quranpk.vercel.app/surah",
   },
@@ -36,9 +36,9 @@ export default function SurahsDirectoryPage() {
       {/* Surahs Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          badge="Complete Quranic Index"
+          badge="6 Featured Surahs"
           title="Featured Surah Chapters"
-          subtitle="Click on any Surah to read its background, virtues, FAQs, and listen to high-quality audio recitation."
+          subtitle="This directory currently features 6 selected Surahs (Al-Fatiha, Al-Baqarah, Al-Kahf, Yaseen, Ar-Rahman, and Al-Mulk) with audio recitations and study notes. More chapters will be added gradually."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">

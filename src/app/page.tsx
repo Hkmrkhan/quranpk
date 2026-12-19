@@ -1,23 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
-import CourseCard, { CourseProps } from "@/components/CourseCard";
-import PricingCard, { PricingPlan } from "@/components/PricingCard";
+import CourseCard from "@/components/CourseCard";
+import PricingCard from "@/components/PricingCard";
 import ScrollReveal from "@/components/ScrollReveal";
+import {
+  SITE_CONFIG,
+  PROGRAMS,
+  PRICING_PLANS,
+  COMPARISON_MATRIX,
+  getWhatsAppUrl,
+} from "@/data/site";
 
 const ReserveSeatModal = dynamic(() => import("@/components/ReserveSeatModal"), {
   ssr: false,
 });
+
 import {
   GiBookAura,
   GiTeacher,
-  GiRibbonMedal,
   GiFlexibleStar,
   GiClockwork,
   GiHeartKey,
+  GiSoundWaves,
 } from "react-icons/gi";
 import {
   FiCheckCircle,
@@ -28,59 +37,20 @@ import {
   FiSend,
   FiAlertCircle,
   FiShield,
-  FiMapPin,
   FiCheck,
   FiX,
-  FiBookmark,
+  FiMail,
+  FiPhone,
+  FiVideo,
+  FiUser,
+  FiAward,
+  FiCalendar,
+  FiMic,
+  FiBookOpen,
 } from "react-icons/fi";
-import { FaQuran, FaStar } from "react-icons/fa";
+import { FaQuran, FaWhatsapp } from "react-icons/fa";
 
-import CounterNumber from "@/components/CounterNumber";
-
-// Exactly 3 Programs
-const sampleCourses: CourseProps[] = [
-  {
-    id: "norani-qaida-kids",
-    title: "Norani Qaida & Basic Quran for Kids",
-    arabicTitle: "القاعدة النورانية للأطفال",
-    category: "Children Program",
-    description:
-      "Interactive Norani Qaida foundation, basic letter pronunciation, and essential Islamic manners designed specifically for young learners.",
-    level: "Beginner",
-    duration: "30 Min / Session",
-    schedule: "2 to 3 Days / Week",
-    priceUSD: 10,
-    featured: false,
-  },
-  {
-    id: "tajweed-basics",
-    title: "Quran Reading & Tajweed Rules",
-    arabicTitle: "تلاوة القرآن وأحكام التجويد",
-    category: "Tajweed & Recitation",
-    description:
-      "Master the correct pronunciation of Arabic letters, makharij, and essential Tajweed rules with expert 1-on-1 guidance.",
-    level: "All Levels",
-    duration: "30 Min / Session",
-    schedule: "2 to 4 Days / Week",
-    priceUSD: 20,
-    featured: true,
-  },
-  {
-    id: "hifz-program",
-    title: "Complete Quran Hifz Program",
-    arabicTitle: "حفظ القرآن الكريم",
-    category: "Memorization",
-    description:
-      "A structured, step-by-step memorization track with systematic daily revision under certified Hafiz scholars.",
-    level: "Intermediate",
-    duration: "45 Min / Session",
-    schedule: "3 to 5 Days / Week",
-    priceUSD: 50,
-    featured: true,
-  },
-];
-
-// Recitation Audio Playlist
+// Recitation Audio Playlist (uses same server8.mp3quran.net sources as /surah/[slug])
 const tracks = [
   {
     id: "1",
@@ -89,48 +59,52 @@ const tracks = [
     surahNumber: 1,
     reciter: "Sheikh Mishary Rashid Al-Afasy",
     style: "Hafs 'an 'Asim",
-    duration: "01:45",
+    duration: "00:46",
+    audioUrl: "https://server8.mp3quran.net/afs/001.mp3",
   },
   {
     id: "2",
     surahName: "Surah Al-Kahf (The Cave)",
     surahArabic: "سورة الكهف",
     surahNumber: 18,
-    reciter: "Sheikh Abdul Rahman Al-Sudais",
+    reciter: "Sheikh Mishary Rashid Al-Afasy",
     style: "Hafs 'an 'Asim",
-    duration: "28:12",
+    duration: "29:15",
+    audioUrl: "https://server8.mp3quran.net/afs/018.mp3",
   },
   {
     id: "3",
     surahName: "Surah Ar-Rahman (The Beneficent)",
     surahArabic: "سورة الرحمن",
     surahNumber: 55,
-    reciter: "Sheikh Mohamed Siddiq Al-Minshawi",
-    style: "Mujawwad Style",
-    duration: "14:30",
+    reciter: "Sheikh Mishary Rashid Al-Afasy",
+    style: "Hafs 'an 'Asim",
+    duration: "11:40",
+    audioUrl: "https://server8.mp3quran.net/afs/055.mp3",
   },
   {
     id: "4",
     surahName: "Surah Yasin (Ya-Sin)",
     surahArabic: "سورة يس",
     surahNumber: 36,
-    reciter: "Sheikh Mahmoud Khalil Al-Hussary",
-    style: "Murattal Teaching Style",
-    duration: "18:05",
+    reciter: "Sheikh Mishary Rashid Al-Afasy",
+    style: "Hafs 'an 'Asim",
+    duration: "17:20",
+    audioUrl: "https://server8.mp3quran.net/afs/036.mp3",
   },
 ];
 
 // Downloadable Resources
 const downloadableResources = [
   {
-    title: "Norani Qaida Foundation Chart",
-    category: "Norani Qaida",
+    title: "Noorani Qaida Foundation Chart",
+    category: "Noorani Qaida",
     fileSize: "2.1 MB",
     format: "PDF Document",
     downloadUrl: "/resources/norani-qaida-foundation.pdf",
     fileName: "Norani_Qaida_Foundation_Chart.pdf",
     description:
-      "Complete Norani Qaida beginner charts with joint letter recognitions and short vowels (Fatha, Kasra, Damma).",
+      "Beginner Noorani Qaida charts with joint letter recognition and short vowels (Fatha, Kasra, Damma).",
   },
   {
     title: "Essential Tajweed Rules Quick Reference Chart",
@@ -140,10 +114,10 @@ const downloadableResources = [
     downloadUrl: "/resources/essential-tajweed-rules.pdf",
     fileName: "Essential_Tajweed_Rules_Guide.pdf",
     description:
-      "A color-coded visual summary of Noon Sakinah, Meem Sakinah, Mudood (elongations), and Makharij.",
+      "A visual summary of Noon Sakinah, Meem Sakinah, Mudood (elongations), and Makharij.",
   },
   {
-    title: "Daily Quranic Memorization (Hifz) Logbook",
+    title: "Daily Quranic Memorisation (Hifz) Logbook",
     category: "Study Tool",
     fileSize: "3.1 MB",
     format: "Printable PDF",
@@ -154,108 +128,71 @@ const downloadableResources = [
   },
 ];
 
-// Pricing Plans ($10, $20, $50)
-const pricingPlans: PricingPlan[] = [
-  {
-    id: "starter",
-    name: "Starter Plan",
-    priceUSD: 10,
-    billingPeriod: "month",
-    description: "Ideal for kids & beginners starting Norani Qaida & foundation reading.",
-    features: [
-      "2 Classes per Week (8/mo)",
-      "30-Minute 1-on-1 Sessions",
-      "Norani Qaida & Foundation Track",
-      "Certified Native Arab Tutor",
-      "Flexible Class Rescheduling",
-      "Monthly Progress Reports",
-    ],
-    ctaText: "Reserve Starter Seat ($10)",
-  },
-  {
-    id: "standard",
-    name: "Standard Plan",
-    priceUSD: 20,
-    billingPeriod: "month",
-    description: "Our most popular track for steady Tajweed progression & fluent recitation.",
-    features: [
-      "3 Classes per Week (12/mo)",
-      "30 to 45 Min Sessions",
-      "Choice of Male or Female Tutor",
-      "Tajweed & Recitation Assessment",
-      "Free Learning Materials & PDFs",
-      "24/7 Student Portal Access",
-    ],
-    popular: true,
-    ctaText: "Reserve Standard Seat ($20)",
-  },
-  {
-    id: "intensive",
-    name: "Intensive Hifz",
-    priceUSD: 50,
-    billingPeriod: "month",
-    description: "Comprehensive daily memorization and Ijazah preparation.",
-    features: [
-      "5 Classes per Week (20/mo)",
-      "45-Minute Intensive Sessions",
-      "Senior Al-Azhar Certified Scholar",
-      "Dedicated Revision Schedule",
-      "Official Ijazah Certification Track",
-      "Priority WhatsApp Tutor Access",
-    ],
-    ctaText: "Reserve Intensive Seat ($50)",
-  },
-];
-
-// Comparison Matrix
-const comparisonMatrix = [
-  { feature: "Monthly Tuition Fee", starter: "$10 / mo", standard: "$20 / mo", intensive: "$50 / mo" },
-  { feature: "Classes per Month", starter: "8 Classes", standard: "12 Classes", intensive: "20 Classes" },
-  { feature: "Session Duration", starter: "30 Mins", standard: "30 - 45 Mins", intensive: "45 - 60 Mins" },
-  { feature: "Norani Qaida Included", starter: true, standard: true, intensive: true },
-  { feature: "Tutor Type", starter: "Certified Tutor", standard: "Native Scholar", intensive: "Senior Al-Azhar Scholar" },
-  { feature: "1-on-1 Private Classroom", starter: true, standard: true, intensive: true },
-  { feature: "Free PDF Worksheets", starter: true, standard: true, intensive: true },
-  { feature: "Ijazah Sanad Track", starter: false, standard: "Add-on", intensive: true },
-];
-
-// Why Choose Us Cards
+// Honest Why Learn With Hafiz Huzaifa Cards
 const whyChooseUs = [
   {
     icon: GiTeacher,
-    title: "Al-Azhar Certified Tutors",
+    title: "Direct 1-on-1 Teacher Access",
     description:
-      "Learn from verified native scholars with Sanad (chain of transmission) connecting back to the Prophet (PBUH).",
+      "Learn directly with Hafiz Huzaifa Khan every lesson — no rotating strangers, consistent teaching style, and personal attention.",
   },
   {
     icon: GiFlexibleStar,
-    title: "1-on-1 Personalized Pace",
+    title: "Patient, Supportive Pace",
     description:
-      "Individual focus customized to your learning speed, schedule, and age group for maximum retention.",
+      "Lessons are tailored to each child's or adult's reading level so students build genuine confidence without pressure.",
+  },
+  {
+    icon: GiSoundWaves,
+    title: "English & Urdu Instruction",
+    description:
+      "Clear explanations of pronunciation, Makharij, and essential Tajweed rules in whichever language feels most comfortable.",
   },
   {
     icon: GiClockwork,
-    title: "24/7 Flexible Timings",
+    title: "Flexible Scheduling",
     description:
-      "Schedule classes around your work, school, or timezone. Reschedule with ease anytime.",
+      "Book consistent weekday or weekend time slots coordinated by appointment to suit your local time zone.",
   },
   {
     icon: GiHeartKey,
-    title: "Female Tutors Available",
+    title: "Free Trial Before Any Payment",
     description:
-      "Dedicated, highly qualified female Quran teachers available for sisters and young children.",
-  },
-  {
-    icon: GiRibbonMedal,
-    title: "Authentic Ijazah Program",
-    description:
-      "Earn a recognized Sanad certificate upon completing full recitation or memorization with Tajweed.",
+      "Meet Hafiz Huzaifa on a complimentary 20–30 minute introductory lesson before choosing a monthly plan.",
   },
   {
     icon: GiBookAura,
-    title: "Interactive Digital Portal",
+    title: "Structured Practice & Updates",
     description:
-      "Access high-quality mushaf view, lesson recordings, homework, and monthly progress evaluations.",
+      "Follow a clear weekly lesson plan with free printable worksheets and simple progress updates via WhatsApp or email.",
+  },
+];
+
+// Honest Expectations Cards (replaces fabricated student testimonials)
+const learningExpectations = [
+  {
+    badge: "Step 1 — Assessment",
+    title: "Gentle Level Check",
+    description:
+      "Your free introductory class starts with a friendly conversation and a short reading check so we know exactly where to begin — whether Noorani Qaida, fluent recitation, or Hifz revision.",
+    footer: "No advance payment",
+    tag: "20–30 Min Trial",
+  },
+  {
+    badge: "Step 2 — Consistency",
+    title: "Clear Weekly Routine",
+    description:
+      "Every paid plan follows a fixed number of weekly classes and exact lesson lengths — 30 minutes for Starter and Standard, and 45 minutes for Hifz — so families can plan easily.",
+    footer: "English & Urdu",
+    tag: "1-on-1 Live",
+  },
+  {
+    badge: "Step 3 — Progress",
+    title: "Honest Feedback & Revision",
+    description:
+      "Alongside new lessons, each session includes gentle pronunciation correction and revision so learners retain what they study and parents always know how progress is going.",
+    footer: "Direct teacher contact",
+    tag: "WhatsApp & Email",
   },
 ];
 
@@ -263,42 +200,103 @@ const whyChooseUs = [
 const faqs = [
   {
     q: "How do the 1-on-1 online classes work?",
-    a: "Classes are held live via our virtual classroom portal or Zoom/Skype. You connect 1-on-1 with your personal tutor who shares Norani Qaida or digital Mushaf screens and corrects your pronunciation in real time.",
+    a: "Classes are held live online via Zoom or Google Meet. You connect 1-on-1 with Hafiz Huzaifa Khan, who shares Noorani Qaida or Quran pages on screen and guides your pronunciation in real time.",
   },
   {
-    q: "Can I choose my preferred class schedule?",
-    a: "Yes! We operate 24 hours a day, 7 days a week. You can select exact days and time slots that fit your local timezone.",
+    q: "Do I need to pay before the free trial class?",
+    a: "No. New students start with a free 20–30 minute introductory lesson with no advance payment required. You only choose a monthly plan and complete payment once you are happy to continue.",
   },
   {
-    q: "Are female Quran teachers available for sisters and children?",
-    a: "Absoluty. We have a dedicated team of highly qualified female Ustadhas from Al-Azhar University available for sisters and kids.",
+    q: "Which languages are classes taught in?",
+    a: "All lessons can be taught in English, Urdu, or a mix of both depending on the student's comfort level.",
   },
   {
-    q: "What if I miss a class due to an emergency?",
-    a: "You can easily reschedule any class up to 4 hours prior to the session start time through our portal without any extra charge.",
+    q: "How do scheduling and rescheduling work?",
+    a: "Because classes are taught directly by Hafiz Huzaifa, available slots are agreed upon individually by appointment across different time zones. Please send a WhatsApp message or email ahead of time if you need to reschedule a class.",
+  },
+  {
+    q: "Who are these classes best suited for?",
+    a: "Classes are ideal for children, teenagers, and adult learners seeking patient 1-on-1 help with Noorani Qaida, Quran reading, Tajweed rules, or Hifz revision directly with Hafiz Huzaifa Khan.",
   },
 ];
 
 export default function Home() {
-  const [playingId, setPlayingId] = useState<string | null>("1");
+  const [selectedTrackId, setSelectedTrackId] = useState<string>("1");
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [audioError, setAudioError] = useState<string>("");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState("Norani Qaida & Basic Quran for Kids ($10/mo)");
+  const [selectedModalCourse, setSelectedModalCourse] = useState(PROGRAMS[1].optionValue);
 
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    course: "Norani Qaida & Basic Quran for Kids",
+    course: PROGRAMS[1].optionValue,
     message: "",
+    website: "", // Honeypot field
   });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [responseMsg, setResponseMsg] = useState("");
 
-  const currentTrack = tracks.find((t) => t.id === playingId) || tracks[0];
+  const currentTrack = tracks.find((t) => t.id === selectedTrackId) || tracks[0];
 
-  const openModal = (courseName?: string) => {
-    if (courseName) setSelectedCourse(courseName);
+  // Clean up audio on unmount
+  useEffect(() => {
+    const audioEl = audioRef.current;
+    return () => {
+      if (audioEl) {
+        audioEl.pause();
+      }
+    };
+  }, []);
+
+  const handleToggleTrack = (trackId: string) => {
+    setAudioError("");
+    const audio = audioRef.current;
+    const track = tracks.find((t) => t.id === trackId);
+    if (!track) return;
+
+    if (selectedTrackId === trackId && isAudioPlaying) {
+      audio?.pause();
+      setIsAudioPlaying(false);
+      return;
+    }
+
+    setSelectedTrackId(trackId);
+    if (audio) {
+      if (audio.src !== track.audioUrl) {
+        audio.src = track.audioUrl;
+      }
+      audio
+        .play()
+        .then(() => setIsAudioPlaying(true))
+        .catch(() => {
+          setIsAudioPlaying(false);
+          setAudioError("Audio stream could not play right now. You can also visit a Surah page to listen.");
+        });
+    }
+  };
+
+  const openPaymentModal = (courseName?: string) => {
+    if (courseName) setSelectedModalCourse(courseName);
     setIsModalOpen(true);
+  };
+
+  // Passes the chosen program directly into the Free Trial form state and scrolls to it
+  const handleSelectProgramForTrial = (optionValue: string) => {
+    setFormData((prev) => ({ ...prev, course: optionValue }));
+    setStatus("idle");
+    setResponseMsg("");
+    const el = document.getElementById("contact-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    setTimeout(() => {
+      const nameInput = document.getElementById("trial-name");
+      nameInput?.focus({ preventScroll: true });
+    }, 600);
   };
 
   const handleFormChange = (
@@ -309,6 +307,8 @@ export default function Home() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "loading") return;
+
     setStatus("loading");
     setResponseMsg("");
 
@@ -316,43 +316,61 @@ export default function Home() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          formType: "trial_inquiry",
+        }),
       });
 
       const data = await res.json();
 
       if (res.ok) {
         setStatus("success");
-        setResponseMsg(data.message || "Thank you! We will confirm your seat within 24 hours.");
+        setResponseMsg(
+          data.message ||
+            "Thank you! Hafiz Huzaifa will contact you within 24 hours to arrange your free trial class."
+        );
         setFormData({
           name: "",
           email: "",
           phone: "",
-          course: "Norani Qaida & Basic Quran for Kids",
+          course: formData.course,
           message: "",
+          website: "",
         });
       } else {
         setStatus("error");
         setResponseMsg(data.error || "Failed to submit request.");
       }
-    } catch (err) {
+    } catch {
       setStatus("error");
-      setResponseMsg("An error occurred. Please check your network connection.");
+      setResponseMsg("An error occurred. Please check your connection or message us on WhatsApp.");
     }
   };
 
   return (
     <div className="space-y-24 pb-16 overflow-hidden">
-      {/* Reserve Seat Popup Modal */}
+      {/* Hidden audio element for real recitation playback */}
+      <audio
+        ref={audioRef}
+        preload="none"
+        onEnded={() => setIsAudioPlaying(false)}
+        onError={() => {
+          setIsAudioPlaying(false);
+          setAudioError("Audio stream unavailable right now. Please try another Surah.");
+        }}
+      />
+
+      {/* Payment Confirmation Modal (for confirmed students after free trial) */}
       <ReserveSeatModal
+        key={isModalOpen ? `open-${selectedModalCourse}` : "closed"}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        defaultCourse={selectedCourse}
+        defaultCourse={selectedModalCourse}
       />
 
       {/* 1. HERO SECTION */}
-      <section className="relative min-h-[90vh] flex items-center pt-28 pb-16 bg-islamic-pattern">
-        {/* Floating Glowing Particle Ambient Orbs */}
+      <section className="relative min-h-[88vh] flex items-center pt-28 pb-16 bg-islamic-pattern">
         <motion.div
           animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.5, 0.3] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
@@ -366,70 +384,77 @@ export default function Home() {
               <ScrollReveal direction="down" delay={0.1}>
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-sage-100 text-sage-900 border border-sage-300 shadow-xs">
                   <FaQuran className="text-gold-600 animate-bounce" />
-                  Serene & Authentic Online Learning
+                  Personalised 1-on-1 Quran Lessons
                 </span>
               </ScrollReveal>
 
               <ScrollReveal direction="up" delay={0.2}>
                 <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-sage-900 leading-tight tracking-tight">
-                  Illuminate Your Heart With The{" "}
+                  Learn Quran Online with{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-sage-800 via-sage-700 to-gold-600">
-                    Noble Quran
+                    Hafiz Huzaifa
                   </span>
                 </h1>
               </ScrollReveal>
 
               <ScrollReveal direction="up" delay={0.3}>
                 <p className="font-serif font-arabic text-2xl sm:text-3xl text-sage-900 font-bold my-2">
-                  بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                 </p>
                 <p className="text-sage-900 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
-                  Join hundreds of students worldwide learning Norani Qaida, Quran reading, Tajweed mastery, and Hifz with certified native Arab tutors in a tranquil, 1-on-1 online environment.
+                  Learn Quran reading, Tajweed and Hifz through personalised online lessons for children and adults, available in English and Urdu.
                 </p>
               </ScrollReveal>
 
               <ScrollReveal direction="up" delay={0.4}>
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
-                  <motion.button
+                  <motion.a
                     whileHover={{ scale: 1.04, y: -2 }}
                     whileTap={{ scale: 0.96 }}
-                    onClick={() => openModal()}
+                    href="#contact-section"
                     className="w-full sm:w-auto px-8 py-4 rounded-full bg-sage-700 text-cream-50 font-extrabold text-base hover:bg-sage-800 transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 border border-sage-600"
                   >
-                    <FiBookmark className="w-5 h-5 text-gold-400" />
-                    <span>Reserve Seat Now</span>
-                  </motion.button>
+                    <FiCalendar className="w-5 h-5 text-gold-400" />
+                    <span>Book Your Free Trial Class</span>
+                  </motion.a>
 
                   <motion.a
                     whileHover={{ scale: 1.04, y: -2 }}
                     whileTap={{ scale: 0.96 }}
-                    href="#courses-section"
+                    href={SITE_CONFIG.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="w-full sm:w-auto px-8 py-4 rounded-full bg-cream-50 text-sage-900 font-extrabold text-base hover:bg-sage-100 transition-all duration-300 shadow-sm border border-sage-300 flex items-center justify-center gap-2"
                   >
-                    <span>Explore Programs</span>
+                    <FaWhatsapp className="w-5 h-5 text-sage-700" />
+                    <span>Contact on WhatsApp</span>
                   </motion.a>
                 </div>
               </ScrollReveal>
 
               <ScrollReveal direction="up" delay={0.5}>
-                <div className="pt-6 flex items-center justify-center lg:justify-start gap-6 text-xs sm:text-sm font-bold text-sage-900">
+                <div className="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2.5 text-xs sm:text-sm font-bold text-sage-900">
                   <div className="flex items-center gap-1.5">
-                    <FiCheckCircle className="text-gold-600 w-4 h-4" />
-                    <span>No Credit Card Required</span>
+                    <FiCheckCircle className="text-gold-600 w-4 h-4 flex-shrink-0" />
+                    <span>Hafiz-e-Quran</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <FiCheckCircle className="text-gold-600 w-4 h-4" />
-                    <span>Cancel Anytime</span>
+                    <FiCheckCircle className="text-gold-600 w-4 h-4 flex-shrink-0" />
+                    <span>Individual lessons</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <FiCheckCircle className="text-gold-600 w-4 h-4" />
-                    <span>Male & Female Scholars</span>
+                    <FiCheckCircle className="text-gold-600 w-4 h-4 flex-shrink-0" />
+                    <span>English &amp; Urdu</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <FiCheckCircle className="text-gold-600 w-4 h-4 flex-shrink-0" />
+                    <span>Flexible scheduling</span>
                   </div>
                 </div>
               </ScrollReveal>
             </div>
 
-            {/* Right Card / 3D Seal */}
+            {/* Right Card — Free Trial Journey */}
             <div className="lg:col-span-5">
               <ScrollReveal direction="left" delay={0.3}>
                 <motion.div
@@ -451,37 +476,46 @@ export default function Home() {
                         />
                       </motion.div>
                       <h3 className="font-serif font-bold text-2xl text-sage-900">
-                        Reserve Your Seat
+                        Start With a Free Trial
                       </h3>
                       <p className="text-xs sm:text-sm text-sage-900 font-medium">
-                        View Meezan Bank details & submit your reservation form.
+                        No advance payment required before meeting your teacher.
                       </p>
                     </div>
 
                     <div className="space-y-3 text-sm">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-sage-50 border border-sage-200">
-                        <span className="font-bold text-sage-900">1. Select Program</span>
-                        <span className="text-xs text-gold-600 font-extrabold">$10 / $20 / $50</span>
+                      <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-sage-50 border border-sage-200">
+                        <span className="font-bold text-sage-900">1. Book Free Trial</span>
+                        <span className="text-xs text-gold-600 font-extrabold">20–30 Min</span>
                       </div>
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-sage-50 border border-sage-200">
-                        <span className="font-bold text-sage-900">2. Meezan Bank Details</span>
-                        <span className="text-xs text-gold-600 font-extrabold">Instant Copy</span>
+                      <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-sage-50 border border-sage-200">
+                        <span className="font-bold text-sage-900">2. Reading Assessment</span>
+                        <span className="text-xs text-gold-600 font-extrabold">Meet Huzaifa</span>
                       </div>
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-sage-50 border border-sage-200">
-                        <span className="font-bold text-sage-900">3. Confirmation</span>
-                        <span className="text-xs text-gold-600 font-extrabold">Within 24 Hours</span>
+                      <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-sage-50 border border-sage-200">
+                        <span className="font-bold text-sage-900">3. Choose Monthly Plan</span>
+                        <span className="text-xs text-gold-600 font-extrabold">$25 / $40 / $75</span>
                       </div>
                     </div>
 
-                    <motion.button
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => openModal()}
-                      className="w-full text-center py-3.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-sm hover:bg-gold-300 transition-colors shadow-md flex items-center justify-center gap-2"
-                    >
-                      <FiBookmark />
-                      <span>Reserve Seat Now</span>
-                    </motion.button>
+                    <div className="space-y-2.5">
+                      <motion.a
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                        href="#contact-section"
+                        className="w-full text-center py-3.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-sm hover:bg-gold-300 transition-colors shadow-md flex items-center justify-center gap-2"
+                      >
+                        <FiCalendar />
+                        <span>Book Free Trial Class</span>
+                      </motion.a>
+                      <button
+                        type="button"
+                        onClick={() => openPaymentModal()}
+                        className="w-full text-center py-2 text-xs font-bold text-sage-800 hover:text-sage-900 underline cursor-pointer"
+                      >
+                        Already confirmed a plan? View payment details
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               </ScrollReveal>
@@ -490,7 +524,149 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. STATS BANNER */}
+      {/* 2. MEET YOUR TEACHER SECTION */}
+      <section
+        id="teacher-section"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28"
+      >
+        <div className="bg-cream-50 rounded-3xl border border-sage-300 shadow-lg p-6 sm:p-10 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* Teacher Bio Column */}
+            <div className="lg:col-span-7 space-y-5">
+              <ScrollReveal direction="up">
+                <span className="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-sage-100 text-sage-900 border border-sage-300">
+                  Meet Your Teacher
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-sage-900 mt-3 leading-tight">
+                  {SITE_CONFIG.teacherName}
+                </h2>
+              </ScrollReveal>
+
+              <ScrollReveal direction="up" delay={0.1}>
+                <div className="space-y-3 text-sage-900 font-medium text-sm sm:text-base leading-relaxed">
+                  <p className="font-serif font-bold text-lg text-sage-800">
+                    Assalamu Alaikum!
+                  </p>
+                  <p>
+                    I am a Hafiz-e-Quran who completed Quran memorisation at a traditional madrassa in Pakistan.
+                  </p>
+                  <p>
+                    I offer personalised online Quran lessons focusing on correct pronunciation, essential Tajweed rules, Quran reading and Hifz revision.
+                  </p>
+                  <p>
+                    My aim is to help children and adults develop confidence in Quran recitation through patient, supportive and structured lessons.
+                  </p>
+                  <p>
+                    Classes are available in English and Urdu. Book a free introductory lesson to experience my teaching approach.
+                  </p>
+                </div>
+              </ScrollReveal>
+
+              {/* Credentials / Preview Placeholders */}
+              <ScrollReveal direction="up" delay={0.15}>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                  <div className="p-3.5 rounded-xl bg-sage-50 border border-sage-200 flex items-start gap-2.5">
+                    <FiAward className="w-5 h-5 text-gold-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold text-sage-900">Hifz Certificate</p>
+                      <p className="text-[11px] text-sage-700 font-medium">
+                        Madrassa certificate (redacted copy coming soon)
+                      </p>
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-sage-50 border border-sage-200 flex items-start gap-2.5">
+                    <FiMic className="w-5 h-5 text-gold-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold text-sage-900">Recitation Sample</p>
+                      <p className="text-[11px] text-sage-700 font-medium">
+                        Teacher audio recording (coming soon)
+                      </p>
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-sage-50 border border-sage-200 flex items-start gap-2.5">
+                    <FiBookOpen className="w-5 h-5 text-gold-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold text-sage-900">Tajweed Demo</p>
+                      <p className="text-[11px] text-sage-700 font-medium">
+                        Short teaching clip (coming soon)
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </ScrollReveal>
+
+              <ScrollReveal direction="up" delay={0.2}>
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <a
+                    href="#contact-section"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-colors shadow-md"
+                  >
+                    <FiCalendar className="text-gold-400" />
+                    <span>Book Your Free Trial Class</span>
+                  </a>
+                  <a
+                    href={getWhatsAppUrl("Assalamu Alaikum Hafiz Huzaifa, I would like to ask about online Quran classes.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-cream-100 text-sage-900 border border-sage-300 font-extrabold text-sm hover:bg-sage-100 transition-colors"
+                  >
+                    <FaWhatsapp className="text-sage-700 w-4 h-4" />
+                    <span>Message on WhatsApp</span>
+                  </a>
+                </div>
+              </ScrollReveal>
+            </div>
+
+            {/* Teacher Photo & Intro Video Placeholders */}
+            <div className="lg:col-span-5 space-y-5">
+              {/* Photo Placeholder Card */}
+              <ScrollReveal direction="left" delay={0.15}>
+                <div className="rounded-2xl bg-sage-900 border-2 border-gold-400/60 p-6 text-cream-50 shadow-xl flex flex-col sm:flex-row lg:flex-col items-center gap-5 text-center sm:text-left lg:text-center">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-sage-800 border-2 border-gold-400 flex flex-col items-center justify-center flex-shrink-0 shadow-inner">
+                    <FiUser className="w-10 h-10 text-gold-400" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sage-200 mt-1">
+                      Photo Placeholder
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-serif font-bold text-xl text-cream-50">
+                      {SITE_CONFIG.teacherName}
+                    </h3>
+                    <p className="text-xs font-extrabold uppercase tracking-widest text-gold-400">
+                      Hafiz-e-Quran • English &amp; Urdu
+                    </p>
+                    <p className="text-xs text-sage-200 font-medium pt-1">
+                      Teacher portrait will be added here soon.
+                    </p>
+                  </div>
+                </div>
+              </ScrollReveal>
+
+              {/* Intro Video Placeholder Card */}
+              <ScrollReveal direction="left" delay={0.25}>
+                <div className="rounded-2xl bg-sage-50 border border-dashed border-sage-400 p-6 text-center space-y-3 shadow-xs">
+                  <div className="w-14 h-14 mx-auto rounded-full bg-sage-900 text-gold-400 border-2 border-gold-400 flex items-center justify-center shadow-md">
+                    <FiVideo className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gold-400/20 text-gold-600 border border-gold-400/40 mb-1.5">
+                      Video Placeholder • 02:00
+                    </span>
+                    <h4 className="font-serif font-bold text-lg text-sage-900">
+                      2-Minute English Introduction Video
+                    </h4>
+                    <p className="text-xs text-sage-800 font-medium mt-1">
+                      Short welcome video and Quran recitation sample by {SITE_CONFIG.teacherShortName} coming soon.
+                    </p>
+                  </div>
+                </div>
+              </ScrollReveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. TRUTHFUL HIGHLIGHTS BANNER */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <ScrollReveal direction="zoom">
           <motion.div
@@ -498,85 +674,71 @@ export default function Home() {
             className="bg-sage-900 rounded-3xl p-8 sm:p-12 text-cream-50 shadow-xl border border-sage-800 relative overflow-hidden"
           >
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center relative z-10">
-              <motion.div whileHover={{ scale: 1.08 }} className="space-y-1">
+              <motion.div whileHover={{ scale: 1.06 }} className="space-y-1">
                 <p className="font-serif text-3xl sm:text-4xl font-extrabold text-gold-400">
-                  <CounterNumber value={500} suffix="+" duration={2} />
+                  1-on-1
                 </p>
-                <p className="text-xs sm:text-sm text-cream-50 font-bold">Active Students</p>
+                <p className="text-xs sm:text-sm text-cream-50 font-bold">Personalised Lessons</p>
               </motion.div>
-              <motion.div whileHover={{ scale: 1.08 }} className="space-y-1">
+              <motion.div whileHover={{ scale: 1.06 }} className="space-y-1">
                 <p className="font-serif text-3xl sm:text-4xl font-extrabold text-gold-400">
-                  <CounterNumber value={15} suffix="+" duration={2} />
+                  Hafiz
                 </p>
-                <p className="text-xs sm:text-sm text-cream-50 font-bold">Certified Native Scholars</p>
+                <p className="text-xs sm:text-sm text-cream-50 font-bold">Madrassa-Trained</p>
               </motion.div>
-              <motion.div whileHover={{ scale: 1.08 }} className="space-y-1">
+              <motion.div whileHover={{ scale: 1.06 }} className="space-y-1">
                 <p className="font-serif text-3xl sm:text-4xl font-extrabold text-gold-400">
-                  <CounterNumber value={20} suffix="+" duration={2} />
+                  EN / UR
                 </p>
-                <p className="text-xs sm:text-sm text-cream-50 font-bold">Countries Reached</p>
+                <p className="text-xs sm:text-sm text-cream-50 font-bold">English &amp; Urdu</p>
               </motion.div>
-              <motion.div whileHover={{ scale: 1.08 }} className="space-y-1">
+              <motion.div whileHover={{ scale: 1.06 }} className="space-y-1">
                 <p className="font-serif text-3xl sm:text-4xl font-extrabold text-gold-400">
-                  <CounterNumber value={98.4} decimals={1} suffix="%" duration={2} />
+                  Free
                 </p>
-                <p className="text-xs sm:text-sm text-cream-50 font-bold">Student Satisfaction</p>
+                <p className="text-xs sm:text-sm text-cream-50 font-bold">Introductory Trial</p>
               </motion.div>
             </div>
           </motion.div>
         </ScrollReveal>
-
-        {/* Section Action Button */}
-        <div className="text-center">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => openModal()}
-            className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
-          >
-            <FiBookmark className="text-gold-400" />
-            <span>Reserve Seat Now</span>
-          </motion.button>
-        </div>
       </section>
 
-      {/* 3. COURSES SHOWCASE SECTION */}
-      <section id="courses-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28 space-y-10">
+      {/* 4. PROGRAMS SHOWCASE SECTION */}
+      <section
+        id="courses-section"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28 space-y-10"
+      >
         <SectionHeading
           badge="Structured Learning Tracks"
-          title="Our Academy Programs"
-          subtitle="Taught by certified native Arabic scholars tailored to your age, goal, and schedule."
+          title="1-on-1 Quran Programs"
+          subtitle="Clear weekly schedules and exact class durations taught directly by Hafiz Huzaifa Khan in English or Urdu."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {sampleCourses.map((course, idx) => (
+          {PROGRAMS.map((course, idx) => (
             <ScrollReveal key={course.id} direction="up" delay={idx * 0.12}>
-              <CourseCard course={course} />
+              <CourseCard course={course} onSelect={handleSelectProgramForTrial} />
             </ScrollReveal>
           ))}
         </div>
 
-        {/* Section Action Button */}
         <div className="text-center pt-4">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => openModal()}
-            className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
+          <Link
+            href="/courses"
+            className="px-8 py-3.5 rounded-full bg-cream-50 text-sage-900 border border-sage-300 font-extrabold text-sm hover:bg-sage-100 transition-all shadow-xs inline-flex items-center gap-2"
           >
-            <FiBookmark className="text-gold-400" />
-            <span>Reserve Program Seat</span>
-          </motion.button>
+            <span>View Full Programs Page</span>
+          </Link>
         </div>
       </section>
 
-      {/* 4. WHY CHOOSE US SECTION */}
+      {/* 5. WHY CHOOSE US SECTION */}
       <section className="bg-sage-50 py-20 border-y border-sage-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
-            badge="Excellence in Education"
-            title="Why Students Choose Huzaifa's Online Quran Classes"
-            subtitle="We combine traditional Al-Azhar methodology with modern virtual tools to deliver an inspiring, spiritual learning environment."
+            badge="Personal Approach"
+            title="Why Learn With Hafiz Huzaifa"
+            subtitle="Honest, approachable, and structured online lessons focused on steady Quran recitation progress."
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -605,39 +767,41 @@ export default function Home() {
             })}
           </div>
 
-          {/* Section Action Button */}
           <div className="text-center pt-4">
-            <motion.button
+            <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => openModal()}
+              href="#contact-section"
               className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
             >
-              <FiBookmark className="text-gold-400" />
-              <span>Reserve Seat Now</span>
-            </motion.button>
+              <FiCalendar className="text-gold-400" />
+              <span>Book Your Free Trial Class</span>
+            </motion.a>
           </div>
         </div>
       </section>
 
-      {/* 5. AUDIO RECITATIONS SANCTUARY SECTION */}
-      <section id="recitations-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28 space-y-10">
+      {/* 6. AUDIO RECITATIONS SANCTUARY SECTION */}
+      <section
+        id="recitations-section"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28 space-y-10"
+      >
         <SectionHeading
           badge="Audio Sanctuary"
           title="Inspiring Quran Recitations"
-          subtitle="Listen to serene recitations from world-renowned master Qaris to refine your Tajweed ear and nourish your soul."
+          subtitle="Listen to well-known recitations to train your Tajweed ear. Hafiz Huzaifa's personal recitation sample will be added here soon."
         />
 
-        {/* Sticky Animated Player Card */}
+        {/* Player Card */}
         <ScrollReveal direction="zoom">
-          <div className="bg-gradient-to-r from-sage-800 to-sage-900 rounded-3xl p-6 sm:p-8 text-cream-50 shadow-2xl border border-sage-700 flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+          <div className="bg-gradient-to-r from-sage-800 to-sage-900 rounded-3xl p-6 sm:p-8 text-cream-50 shadow-2xl border border-sage-700 flex flex-col md:flex-row items-center justify-between gap-6 mb-4">
             <div className="flex items-center gap-4 w-full md:w-auto">
               <div className="w-14 h-14 rounded-2xl bg-gold-500/20 border border-gold-400/40 text-gold-400 flex items-center justify-center text-2xl flex-shrink-0">
-                <FaQuran className="animate-pulse" />
+                <FaQuran className={isAudioPlaying ? "animate-pulse" : ""} />
               </div>
               <div>
                 <span className="text-xs text-gold-400 font-extrabold tracking-wider uppercase block">
-                  {playingId ? "Currently Playing" : "Select a Surah"}
+                  {isAudioPlaying ? "Currently Playing" : "Ready to Play"}
                 </span>
                 <h3 className="font-serif font-bold text-lg sm:text-xl text-cream-50">
                   {currentTrack.surahName}
@@ -648,13 +812,13 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Live Equalizer Waveform Bars */}
+            {/* Waveform Bars */}
             <div className="flex items-center gap-1.5 h-10 px-4">
               {[45, 75, 35, 95, 55, 85, 45, 100, 65, 35, 85, 55, 90, 40].map((h, i) => (
                 <motion.div
                   key={i}
                   animate={{
-                    height: playingId ? [`${h * 0.3}%`, `${h}%`, `${h * 0.4}%`] : "25%",
+                    height: isAudioPlaying ? [`${h * 0.3}%`, `${h}%`, `${h * 0.4}%`] : "25%",
                   }}
                   transition={{
                     duration: 0.8,
@@ -669,22 +833,31 @@ export default function Home() {
 
             <div className="flex items-center gap-4">
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
-                onClick={() => setPlayingId(playingId ? null : currentTrack.id)}
-                className="w-12 h-12 rounded-full bg-gold-400 text-sage-900 flex items-center justify-center text-xl font-extrabold shadow-md hover:bg-gold-300 transition-transform"
+                onClick={() => handleToggleTrack(currentTrack.id)}
+                aria-label={isAudioPlaying ? "Pause recitation" : "Play recitation"}
+                className="w-12 h-12 rounded-full bg-gold-400 text-sage-900 flex items-center justify-center text-xl font-extrabold shadow-md hover:bg-gold-300 transition-transform cursor-pointer"
               >
-                {playingId ? <FiPause /> : <FiPlay className="ml-0.5" />}
+                {isAudioPlaying ? <FiPause /> : <FiPlay className="ml-0.5" />}
               </motion.button>
-              <span className="text-xs text-gold-300 font-mono font-bold">{currentTrack.duration}</span>
+              <span className="text-xs text-gold-300 font-mono font-bold">
+                {currentTrack.duration}
+              </span>
             </div>
           </div>
+          {audioError && (
+            <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 text-center">
+              {audioError}
+            </p>
+          )}
         </ScrollReveal>
 
         {/* Surah Track List */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tracks.map((track, idx) => {
-            const isSelected = playingId === track.id;
+            const isSelected = selectedTrackId === track.id && isAudioPlaying;
             return (
               <ScrollReveal key={track.id} direction="up" delay={idx * 0.08}>
                 <motion.div
@@ -695,10 +868,12 @@ export default function Home() {
                       : "bg-cream-50 hover:bg-cream-100 border-sage-300 shadow-xs"
                   }`}
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
                     <button
-                      onClick={() => setPlayingId(isSelected ? null : track.id)}
-                      className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                      type="button"
+                      onClick={() => handleToggleTrack(track.id)}
+                      aria-label={isSelected ? `Pause ${track.surahName}` : `Play ${track.surahName}`}
+                      className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 transition-all cursor-pointer ${
                         isSelected
                           ? "bg-sage-700 text-gold-400 shadow-md"
                           : "bg-sage-100 text-sage-900 hover:bg-sage-200"
@@ -706,22 +881,22 @@ export default function Home() {
                     >
                       {isSelected ? <FiPause /> : <FiPlay className="ml-0.5" />}
                     </button>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-extrabold text-gold-600 bg-gold-400/15 px-2 py-0.5 rounded">
+                        <span className="text-xs font-extrabold text-gold-600 bg-gold-400/15 px-2 py-0.5 rounded flex-shrink-0">
                           #{track.surahNumber}
                         </span>
-                        <h4 className="font-serif font-bold text-sage-900 text-base">
+                        <h4 className="font-serif font-bold text-sage-900 text-base truncate">
                           {track.surahName}
                         </h4>
                       </div>
-                      <p className="text-xs sm:text-sm text-sage-900 font-medium mt-1">
+                      <p className="text-xs sm:text-sm text-sage-900 font-medium mt-1 truncate">
                         {track.reciter} • <span className="italic">{track.style}</span>
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-right flex-shrink-0">
                     <span className="font-serif font-arabic text-lg font-bold text-sage-800 block">
                       {track.surahArabic}
                     </span>
@@ -735,27 +910,43 @@ export default function Home() {
           })}
         </div>
 
-        {/* Section Action Button */}
-        <div className="text-center pt-4">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => openModal()}
-            className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
+        {/* Teacher's Own Recitation Placeholder */}
+        <div className="bg-cream-50 rounded-2xl border border-dashed border-sage-400 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+            <div className="w-12 h-12 rounded-full bg-sage-100 text-sage-800 border border-sage-300 flex items-center justify-center flex-shrink-0">
+              <FiMic className="w-5 h-5 text-gold-600" />
+            </div>
+            <div>
+              <h4 className="font-serif font-bold text-lg text-sage-900">
+                Recitation Sample by {SITE_CONFIG.teacherName} (Coming Soon)
+              </h4>
+              <p className="text-xs sm:text-sm text-sage-800 font-medium">
+                Placeholder for a direct audio sample so prospective students can hear {SITE_CONFIG.teacherShortName}&rsquo;s recitation and Tajweed style.
+              </p>
+            </div>
+          </div>
+          <a
+            href={getWhatsAppUrl("Assalamu Alaikum, could you share a short recitation sample on WhatsApp?")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-full bg-sage-700 text-cream-50 text-xs font-extrabold hover:bg-sage-800 transition-colors flex-shrink-0 inline-flex items-center gap-2"
           >
-            <FiBookmark className="text-gold-400" />
-            <span>Reserve Seat Now</span>
-          </motion.button>
+            <FaWhatsapp className="text-gold-400" />
+            <span>Request on WhatsApp</span>
+          </a>
         </div>
       </section>
 
-      {/* 6. FREE RESOURCES SECTION */}
-      <section id="resources-section" className="bg-sage-50 py-20 border-y border-sage-200 scroll-mt-28 space-y-10">
+      {/* 7. FREE RESOURCES SECTION */}
+      <section
+        id="resources-section"
+        className="bg-sage-50 py-20 border-y border-sage-200 scroll-mt-28 space-y-10"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading
             badge="Free PDF Downloads"
             title="Printable Study Worksheets & Charts"
-            subtitle="Curated by our academic department to aid home practice between your live 1-on-1 tutoring sessions."
+            subtitle="Helpful guides to support home practice between your live 1-on-1 Quran lessons."
           />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -799,34 +990,24 @@ export default function Home() {
               </ScrollReveal>
             ))}
           </div>
-
-          {/* Section Action Button */}
-          <div className="text-center pt-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => openModal()}
-              className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
-            >
-              <FiBookmark className="text-gold-400" />
-              <span>Reserve Seat Now</span>
-            </motion.button>
-          </div>
         </div>
       </section>
 
-      {/* 7. PRICING SECTION */}
-      <section id="pricing-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28 space-y-12">
+      {/* 8. PRICING SECTION */}
+      <section
+        id="pricing-section"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28 space-y-12"
+      >
         <SectionHeading
-          badge="Affordable Monthly Plans"
-          title="Transparent Tuition Pricing ($10, $20, $50)"
-          subtitle="Choose the plan that fits your schedule. No setup fees, cancel or pause anytime with our 100% money-back guarantee."
+          badge="Simple Monthly Plans"
+          title="Transparent Tuition Pricing ($25, $40, $75)"
+          subtitle="Start with a free introductory lesson first. Choose a monthly plan only after your trial class."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center pt-4">
-          {pricingPlans.map((plan, idx) => (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch pt-4">
+          {PRICING_PLANS.map((plan, idx) => (
             <ScrollReveal key={plan.id} direction="up" delay={idx * 0.15}>
-              <PricingCard plan={plan} />
+              <PricingCard plan={plan} onSelect={handleSelectProgramForTrial} />
             </ScrollReveal>
           ))}
         </div>
@@ -839,10 +1020,10 @@ export default function Home() {
             </div>
             <div className="space-y-1">
               <h3 className="font-serif font-bold text-xl text-sage-900">
-                100% Satisfaction & Money-Back Guarantee
+                Try First, Pay Only When Ready
               </h3>
               <p className="text-sage-900 font-medium text-sm leading-relaxed">
-                If within your first 7 days of paid enrollment you are not completely satisfied with your tutor or course progression, we will refund your tuition in full with no questions asked.
+                Every new student receives a free 20–30 minute introductory lesson before any tuition payment is requested. Paid enrollments also include a 7-day refund guarantee if classes are not the right fit.
               </p>
             </div>
           </div>
@@ -852,38 +1033,54 @@ export default function Home() {
         <ScrollReveal direction="up">
           <div className="bg-cream-50 rounded-3xl border border-sage-300 shadow-xs overflow-hidden max-w-5xl mx-auto">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm border-collapse">
+              <table className="w-full text-left text-sm border-collapse min-w-[600px]">
                 <thead>
                   <tr className="bg-sage-900 text-cream-50 font-serif border-b border-sage-800">
                     <th className="p-5 font-extrabold text-base">Plan Feature</th>
-                    <th className="p-5 text-center font-extrabold">Starter ($10/mo)</th>
-                    <th className="p-5 text-center font-extrabold text-gold-400">Standard ($20/mo)</th>
-                    <th className="p-5 text-center font-extrabold">Intensive ($50/mo)</th>
+                    <th className="p-5 text-center font-extrabold">Starter ($25/mo)</th>
+                    <th className="p-5 text-center font-extrabold text-gold-400">
+                      Standard ($40/mo)
+                    </th>
+                    <th className="p-5 text-center font-extrabold">Hifz ($75/mo)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-sage-200 text-sage-900 font-semibold">
-                  {comparisonMatrix.map((row, idx) => (
+                  {COMPARISON_MATRIX.map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-cream-50" : "bg-cream-100"}>
                       <td className="p-5 font-bold">{row.feature}</td>
                       <td className="p-5 text-center font-extrabold text-sage-900">
                         {typeof row.starter === "boolean" ? (
-                          row.starter ? <FiCheck className="mx-auto text-sage-700 w-5 h-5" /> : <FiX className="mx-auto text-sage-400 w-4 h-4" />
+                          row.starter ? (
+                            <FiCheck className="mx-auto text-sage-700 w-5 h-5" />
+                          ) : (
+                            <FiX className="mx-auto text-sage-400 w-4 h-4" />
+                          )
                         ) : (
                           <span className="text-xs font-bold">{row.starter}</span>
                         )}
                       </td>
                       <td className="p-5 text-center font-extrabold text-sage-900 bg-gold-400/10">
                         {typeof row.standard === "boolean" ? (
-                          row.standard ? <FiCheck className="mx-auto text-gold-600 w-5 h-5" /> : <FiX className="mx-auto text-sage-400 w-4 h-4" />
+                          row.standard ? (
+                            <FiCheck className="mx-auto text-gold-600 w-5 h-5" />
+                          ) : (
+                            <FiX className="mx-auto text-sage-400 w-4 h-4" />
+                          )
                         ) : (
-                          <span className="text-xs font-extrabold text-sage-900">{row.standard}</span>
+                          <span className="text-xs font-extrabold text-sage-900">
+                            {row.standard}
+                          </span>
                         )}
                       </td>
                       <td className="p-5 text-center font-extrabold text-sage-900">
-                        {typeof row.intensive === "boolean" ? (
-                          row.intensive ? <FiCheck className="mx-auto text-sage-700 w-5 h-5" /> : <FiX className="mx-auto text-sage-400 w-4 h-4" />
+                        {typeof row.hifz === "boolean" ? (
+                          row.hifz ? (
+                            <FiCheck className="mx-auto text-sage-700 w-5 h-5" />
+                          ) : (
+                            <FiX className="mx-auto text-sage-400 w-4 h-4" />
+                          )
                         ) : (
-                          <span className="text-xs font-bold">{row.intensive}</span>
+                          <span className="text-xs font-bold">{row.hifz}</span>
                         )}
                       </td>
                     </tr>
@@ -894,109 +1091,67 @@ export default function Home() {
           </div>
         </ScrollReveal>
 
-        {/* Section Action Button */}
-        <div className="text-center pt-4">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => openModal()}
-            className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
+        <div className="text-center pt-2">
+          <button
+            type="button"
+            onClick={() => openPaymentModal(formData.course)}
+            className="text-sm font-bold text-sage-800 hover:text-sage-900 underline cursor-pointer"
           >
-            <FiBookmark className="text-gold-400" />
-            <span>Reserve Seat Now</span>
-          </motion.button>
+            Already completed your free trial? Open payment &amp; receipt confirmation modal
+          </button>
         </div>
       </section>
 
-      {/* 8. TESTIMONIALS SECTION */}
+      {/* 9. WHAT TO EXPECT IN EVERY LESSON (replaces unverified testimonials) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <SectionHeading
-          badge="Student Stories"
-          title="Words From Our Blessed Community"
-          subtitle="Read how our dedicated 1-on-1 scholars have helped adults and children connect deeply with the Holy Quran."
+          badge="How Lessons Work"
+          title="What You Can Expect in Every Class"
+          subtitle="Genuine student reviews will be published here with permission as new cohorts complete their first months."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <ScrollReveal direction="up" delay={0.1}>
-            <motion.div whileHover={{ y: -6 }} className="bg-cream-50 p-8 rounded-2xl border border-sage-300 shadow-xs space-y-4">
-              <div className="flex text-gold-500 gap-1 text-sm">
-                {[...Array(5)].map((_, i) => (
-                  <FaStar key={i} />
-                ))}
-              </div>
-              <p className="text-sage-900 font-medium text-sm leading-relaxed italic">
-                &ldquo;My 8-year-old son started from zero Arabic with Norani Qaida. In just 3 months with Sheikh Mahmoud, he reads basic Surahs beautifully!&rdquo;
-              </p>
-              <div className="pt-4 border-t border-sage-200 flex items-center justify-between">
-                <div>
-                  <h4 className="font-serif font-bold text-sage-900 text-sm">Fatima Al-Mansoor</h4>
-                  <p className="text-xs font-semibold text-sage-800">Parent • United Kingdom</p>
+          {learningExpectations.map((item, idx) => (
+            <ScrollReveal key={idx} direction="up" delay={idx * 0.1}>
+              <motion.div
+                whileHover={{ y: -6 }}
+                className="bg-cream-50 p-8 rounded-2xl border border-sage-300 shadow-xs space-y-4 h-full flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-gold-400/20 text-gold-600 border border-gold-400/40">
+                    {item.badge}
+                  </span>
+                  <h3 className="font-serif font-bold text-xl text-sage-900">
+                    {item.title}
+                  </h3>
+                  <p className="text-sage-900 font-medium text-sm leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 bg-sage-100 rounded-full text-sage-900">
-                  Norani Qaida
-                </span>
-              </div>
-            </motion.div>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={0.2}>
-            <motion.div whileHover={{ y: -6 }} className="bg-cream-50 p-8 rounded-2xl border border-sage-300 shadow-xs space-y-4">
-              <div className="flex text-gold-500 gap-1 text-sm">
-                {[...Array(5)].map((_, i) => (
-                  <FaStar key={i} />
-                ))}
-              </div>
-              <p className="text-sage-900 font-medium text-sm leading-relaxed italic">
-                &ldquo;As a working professional in New York, finding a tutor who fits my late evening schedule was impossible until I found Huzaifa's Online Quran Classes. 100% recommended!&rdquo;
-              </p>
-              <div className="pt-4 border-t border-sage-200 flex items-center justify-between">
-                <div>
-                  <h4 className="font-serif font-bold text-sage-900 text-sm">Tariq H. Johnson</h4>
-                  <p className="text-xs font-semibold text-sage-800">Adult Student • USA</p>
+                <div className="pt-4 border-t border-sage-200 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-sage-800">{item.footer}</span>
+                  <span className="text-xs font-bold px-2.5 py-1 bg-sage-100 rounded-full text-sage-900">
+                    {item.tag}
+                  </span>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 bg-sage-100 rounded-full text-sage-900">
-                  Tajweed Master
-                </span>
-              </div>
-            </motion.div>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" delay={0.3}>
-            <motion.div whileHover={{ y: -6 }} className="bg-cream-50 p-8 rounded-2xl border border-sage-300 shadow-xs space-y-4">
-              <div className="flex text-gold-500 gap-1 text-sm">
-                {[...Array(5)].map((_, i) => (
-                  <FaStar key={i} />
-                ))}
-              </div>
-              <p className="text-sage-900 font-medium text-sm leading-relaxed italic">
-                &ldquo;Ustadha Maryam has been so patient with me. I completed my first Juz memorization and earned my preliminary Tajweed certificate. Extremely grateful!&rdquo;
-              </p>
-              <div className="pt-4 border-t border-sage-200 flex items-center justify-between">
-                <div>
-                  <h4 className="font-serif font-bold text-sage-900 text-sm">Aisha K. Siddiqui</h4>
-                  <p className="text-xs font-semibold text-sage-800">Sister Student • Canada</p>
-                </div>
-                <span className="text-xs font-bold px-2.5 py-1 bg-sage-100 rounded-full text-sage-900">
-                  Hifz Program
-                </span>
-              </div>
-            </motion.div>
-          </ScrollReveal>
+              </motion.div>
+            </ScrollReveal>
+          ))}
         </div>
       </section>
 
-      {/* 9. FAQ ACCORDION SECTION */}
+      {/* 10. FAQ ACCORDION SECTION */}
       <section className="bg-sage-50 py-16 border-y border-sage-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
           <SectionHeading
             badge="Got Questions?"
             title="Frequently Asked Questions"
-            subtitle="Everything you need to know about our virtual classroom, certified scholars, and scheduling flexibility."
+            subtitle="Clear answers about free trials, scheduling, languages, and how lessons work."
           />
 
           <div className="space-y-4">
             {faqs.map((faq, idx) => (
-              <ScrollReveal key={idx} direction="up" delay={idx * 0.1}>
+              <ScrollReveal key={idx} direction="up" delay={idx * 0.08}>
                 <motion.div
                   whileHover={{ x: 4 }}
                   className="bg-cream-50 p-6 rounded-2xl border border-sage-300 shadow-xs space-y-2"
@@ -1013,27 +1168,29 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Section Action Button */}
           <div className="text-center pt-4">
-            <motion.button
+            <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => openModal()}
+              href="#contact-section"
               className="px-8 py-3.5 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm hover:bg-sage-800 transition-all shadow-md inline-flex items-center gap-2"
             >
-              <FiBookmark className="text-gold-400" />
-              <span>Reserve Seat Now</span>
-            </motion.button>
+              <FiCalendar className="text-gold-400" />
+              <span>Book Your Free Trial Class</span>
+            </motion.a>
           </div>
         </div>
       </section>
 
-      {/* 10. INTERACTIVE CONTACT & TRIAL FORM SECTION */}
-      <section id="contact-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28">
+      {/* 11. INTERACTIVE CONTACT & FREE TRIAL FORM SECTION */}
+      <section
+        id="contact-section"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28"
+      >
         <SectionHeading
           badge="Start Learning Today"
-          title="Schedule Your Free 3-Day Trial"
-          subtitle="Fill out the form below to connect live with a master tutor. No credit card required, cancel anytime."
+          title="Book Your Free Trial Class"
+          subtitle="Send a trial request below or reach Hafiz Huzaifa directly on WhatsApp or email. No advance payment required."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -1042,14 +1199,17 @@ export default function Home() {
             <ScrollReveal direction="up">
               <div className="bg-cream-50 p-8 sm:p-10 rounded-3xl border border-sage-300 shadow-md">
                 <h3 className="font-serif text-2xl font-bold text-sage-900 mb-2">
-                  Send Trial Inquiry
+                  Send Free Trial Inquiry
                 </h3>
                 <p className="text-sm font-semibold text-sage-800 mb-6">
-                  Our academic advisor will reach out within 24 hours to confirm your trial slot.
+                  Hafiz Huzaifa will reply within 24 hours to confirm your free introductory lesson.
                 </p>
 
                 {status === "success" && (
-                  <div className="mb-6 p-4 rounded-xl bg-sage-100 border border-sage-300 text-sage-900 text-sm flex items-start gap-3">
+                  <div
+                    role="status"
+                    className="mb-6 p-4 rounded-xl bg-sage-100 border border-sage-300 text-sage-900 text-sm flex items-start gap-3"
+                  >
                     <FiCheckCircle className="text-sage-700 w-5 h-5 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-extrabold text-base">Request Sent Successfully!</p>
@@ -1059,7 +1219,10 @@ export default function Home() {
                 )}
 
                 {status === "error" && (
-                  <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm flex items-start gap-3">
+                  <div
+                    role="alert"
+                    className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm flex items-start gap-3"
+                  >
                     <FiAlertCircle className="text-red-600 w-5 h-5 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-extrabold">Submission Error</p>
@@ -1069,88 +1232,116 @@ export default function Home() {
                 )}
 
                 <form onSubmit={handleFormSubmit} className="space-y-5">
+                  {/* Honeypot field */}
+                  <input
+                    type="text"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleFormChange}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="hidden"
+                    aria-hidden="true"
+                  />
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5">
+                      <label
+                        htmlFor="trial-name"
+                        className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5"
+                      >
                         Your Full Name *
                       </label>
                       <input
+                        id="trial-name"
                         type="text"
                         name="name"
                         required
                         value={formData.name}
                         onChange={handleFormChange}
                         placeholder="e.g. Zakariya Ahmad"
-                        className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-700"
+                        className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700/70 focus:outline-none focus:ring-2 focus:ring-sage-700"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5">
+                      <label
+                        htmlFor="trial-email"
+                        className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5"
+                      >
                         Email Address *
                       </label>
                       <input
+                        id="trial-email"
                         type="email"
                         name="email"
                         required
                         value={formData.email}
                         onChange={handleFormChange}
-                        placeholder="zakariya@example.com"
-                        className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-700"
+                        placeholder="you@example.com"
+                        className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700/70 focus:outline-none focus:ring-2 focus:ring-sage-700"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5">
+                      <label
+                        htmlFor="trial-phone"
+                        className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5"
+                      >
                         WhatsApp / Phone Number
                       </label>
                       <input
+                        id="trial-phone"
                         type="tel"
                         name="phone"
                         value={formData.phone}
                         onChange={handleFormChange}
-                        placeholder="+1 (555) 000-0000"
-                        className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-700"
+                        placeholder="+44 7700 900000"
+                        className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700/70 focus:outline-none focus:ring-2 focus:ring-sage-700"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5">
+                      <label
+                        htmlFor="trial-course"
+                        className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5"
+                      >
                         Interested Program
                       </label>
                       <select
+                        id="trial-course"
                         name="course"
                         value={formData.course}
                         onChange={handleFormChange}
                         className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-extrabold text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-700"
                       >
-                        <option value="Norani Qaida & Basic Quran for Kids ($10/mo)">
-                          Norani Qaida & Basic Quran for Kids ($10/mo)
-                        </option>
-                        <option value="Quran Reading & Tajweed Rules ($20/mo)">
-                          Quran Reading & Tajweed Rules ($20/mo)
-                        </option>
-                        <option value="Full Quran Hifz Program ($50/mo)">
-                          Full Quran Hifz Program ($50/mo)
-                        </option>
+                        {PROGRAMS.map((program) => (
+                          <option key={program.id} value={program.optionValue}>
+                            {program.optionValue}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5">
-                      Your Message or Preferred Timezone *
+                    <label
+                      htmlFor="trial-message"
+                      className="block text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1.5"
+                    >
+                      Preferred Days, Time Zone &amp; Goals *
                     </label>
                     <textarea
+                      id="trial-message"
                       name="message"
                       required
                       rows={4}
                       value={formData.message}
                       onChange={handleFormChange}
-                      placeholder="Please let us know your preferred study days, age of student, or any specific goals..."
-                      className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-700"
+                      placeholder="Please share the student's age, current reading level, preferred language (English/Urdu), and time zone..."
+                      className="w-full px-4 py-3 rounded-xl bg-cream-100 border border-sage-300 text-sm font-semibold text-sage-900 placeholder:text-sage-700/70 focus:outline-none focus:ring-2 focus:ring-sage-700"
                     />
                   </div>
 
@@ -1159,33 +1350,94 @@ export default function Home() {
                     whileTap={{ scale: 0.98 }}
                     type="submit"
                     disabled={status === "loading"}
-                    className="w-full py-4 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm sm:text-base hover:bg-sage-800 transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 border border-sage-600 disabled:opacity-50"
+                    className="w-full py-4 rounded-full bg-sage-700 text-cream-50 font-extrabold text-sm sm:text-base hover:bg-sage-800 transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 border border-sage-600 disabled:opacity-50 cursor-pointer"
                   >
                     <FiSend className="w-4 h-4 text-gold-400" />
-                    <span>{status === "loading" ? "Submitting..." : "Submit Trial Request"}</span>
+                    <span>
+                      {status === "loading" ? "Submitting..." : "Request Free Trial Class"}
+                    </span>
                   </motion.button>
                 </form>
               </div>
             </ScrollReveal>
           </div>
 
-          {/* Contact Details Sidebar */}
+          {/* Direct Contact Details Sidebar */}
           <div className="lg:col-span-5 space-y-6">
             <ScrollReveal direction="left" delay={0.2}>
               <div className="bg-sage-900 text-cream-50 p-8 rounded-3xl shadow-xl border border-sage-800 space-y-6">
                 <h3 className="font-serif font-bold text-2xl border-b border-sage-800 pb-4 text-cream-50">
-                  Direct Academy Channels
+                  Direct Contact Options
                 </h3>
 
                 <div className="space-y-5 text-sm sm:text-base font-semibold">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center flex-shrink-0 mt-1">
-                      <FiMapPin />
+                  <a
+                    href={SITE_CONFIG.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-4 p-3 -m-3 rounded-2xl hover:bg-sage-800/70 transition-colors group"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <FaWhatsapp className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-extrabold text-cream-50">Global Online Campus</h4>
+                      <h4 className="font-extrabold text-cream-50 group-hover:text-gold-400 transition-colors">
+                        WhatsApp (Primary Contact)
+                      </h4>
+                      <p className="text-xs sm:text-sm text-gold-300 font-mono mt-0.5">
+                        {SITE_CONFIG.whatsappDisplay}
+                      </p>
+                      <p className="text-xs text-cream-100/80 mt-0.5">
+                        Chat directly with {SITE_CONFIG.teacherShortName}
+                      </p>
+                    </div>
+                  </a>
+
+                  <a
+                    href={SITE_CONFIG.emailUrl}
+                    className="flex items-start gap-4 p-3 -m-3 rounded-2xl hover:bg-sage-800/70 transition-colors group"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <FiMail className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-extrabold text-cream-50 group-hover:text-gold-400 transition-colors">
+                        Email
+                      </h4>
+                      <p className="text-xs sm:text-sm text-gold-300 mt-0.5 break-all">
+                        {SITE_CONFIG.email}
+                      </p>
+                      <p className="text-xs text-cream-100/80 mt-0.5">
+                        Send questions and trial inquiries
+                      </p>
+                    </div>
+                  </a>
+
+                  <a
+                    href={SITE_CONFIG.telUrl}
+                    className="flex items-start gap-4 p-3 -m-3 rounded-2xl hover:bg-sage-800/70 transition-colors group"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <FiPhone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-cream-50 group-hover:text-gold-400 transition-colors">
+                        Phone Call
+                      </h4>
+                      <p className="text-xs sm:text-sm text-gold-300 font-mono mt-0.5">
+                        {SITE_CONFIG.whatsappDisplay}
+                      </p>
+                    </div>
+                  </a>
+
+                  <div className="flex items-start gap-4 pt-2 border-t border-sage-800">
+                    <div className="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 border border-gold-500/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <FiVideo className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-cream-50">Free Trial Class</h4>
                       <p className="text-xs sm:text-sm text-cream-100 mt-0.5">
-                        Students across USA, UK, Canada, Australia, Europe & UAE.
+                        Meet {SITE_CONFIG.teacherShortName} on a 20–30 minute video call via Zoom or Google Meet.
                       </p>
                     </div>
                   </div>
@@ -1199,7 +1451,7 @@ export default function Home() {
                   خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ
                 </p>
                 <p className="text-xs sm:text-sm font-serif font-bold text-sage-900 italic">
-                  &ldquo;The best among you are those who learn the Quran and teach it.&rdquo; (Sahih Al-Bukhari)
+                  &ldquo;The best among you are those who learn the Quran and teach it.&rdquo; (Sahih al-Bukhari 5027)
                 </p>
               </div>
             </ScrollReveal>

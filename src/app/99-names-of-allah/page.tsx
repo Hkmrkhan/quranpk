@@ -39,7 +39,7 @@ export default function NamesOfAllahPage() {
           99 Names of Allah (Asma ul Husna)
         </h1>
         <p className="text-sage-200 text-base max-w-2xl mx-auto font-medium">
-          &ldquo;And to Allah belong the best names, so invoke Him by them.&rdquo; (Surah Al-A'raf 7:180)
+          &ldquo;And to Allah belong the best names, so invoke Him by them.&rdquo; (Surah Al-A&apos;raf 7:180)
         </p>
       </section>
 
@@ -74,14 +74,14 @@ export default function NamesOfAllahPage() {
               Start Learning The Quran & Tajweed 1-on-1 Today
             </h3>
             <p className="text-sage-200 text-sm max-w-lg mx-auto font-medium">
-              Flexible scheduling starting at $10/mo with certified scholars.
+              Personalised 1-on-1 online lessons with Hafiz Huzaifa Khan starting at $25/mo. Start with a free trial class.
             </p>
             <Link
-              href="/#contact-section"
+              href="/contact"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gold-400 text-sage-900 font-extrabold text-sm hover:bg-gold-300 transition-colors shadow-md"
             >
               <FiBookmark />
-              <span>Reserve Seat Now</span>
+              <span>Book Free Trial Class</span>
             </Link>
           </div>
         </ScrollReveal>
